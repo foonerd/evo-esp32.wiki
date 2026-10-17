@@ -2,7 +2,7 @@
 
 The evo fabric on a microcontroller: a standalone music player on an ESP32 touch panel, built the way an evo device is built. A declared catalogue describes the device; plugins stock its slots and never address each other; one steward owns the state and serves what the panel draws and what a phone or another player reads.
 
-**Where the project stands.** Concept. Nothing builds yet. The hardware layers it stands on are being brought up in [volumio-esp-companion](https://github.com/foonerd/volumio-esp-companion); code lands here once that project has lit a panel.
+**Where the project stands.** Concept. Nothing builds yet. The fabric is written and tested on the host first, as an ordinary Rust workspace, and meets the board through the hardware layers of [volumio-esp-companion](https://github.com/foonerd/volumio-esp-companion) as those light up.
 
 ## Start here
 
