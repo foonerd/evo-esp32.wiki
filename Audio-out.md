@@ -19,7 +19,7 @@ Facts are from the data sheets, manuals, maker pages and schematic listed at the
 - **One I2S controller.** The ESP-IDF I2S guide for the ESP32-C5: "ESP32-C5 contains one I2S peripheral(s)". It can be master or slave; slots of 8, 16, 24 or 32 bits; an MCLK output is optional. On this board it is wired to the ES8311 codec: BCLK GPIO 24, LRCK GPIO 25, data out GPIO 27, data in GPIO 26 (schematic).
 - **No master clock.** The ES8311's MCLK pin is not connected (schematic), so the codec takes its main clock from BCLK (ES8311 register 0x01, MCLK_SEL). Nothing on the board offers an MCLK line.
 - **Four free GPIOs on two headers.** GPIO 2 and GPIO 3 on J8, GPIO 11 and GPIO 12 on J6. J5 is the board's own I2C bus, not free.
-- **Power and control on J8.** USB 5 V, 3V3, USB D- and D+, and the IO expander's EXIO6 and EXIO7.
+- **Power and control on J8.** USB 5 V, 3V3, USB D- and D+, and the IO expander's EXIO6 and EXIO7. J8 pin 2 is the `USB_5V` net, the same net as the USB-C connector's VBUS pins; it feeds the board through D3 and then D2 to the 3.3 V buck converter (schematic), so 5 V on J8 pin 2 powers the panel with USB-C unplugged. There is no diode between J8 pin 2 and the USB-C VBUS pins: with both connected, two 5 V sources are tied together.
 - **No analogue output on any header.** The ES8311's OUTP and OUTN go only to the NS4150B speaker amplifier, through 100 nF and 150 kohm (schematic).
 
 ## What any option must fit
@@ -30,37 +30,39 @@ Each constraint follows from the list above. An option that fails one is still r
 | --- | --- | --- |
 | 1 | Run from BCK and LRCK alone, or bring its own master clock | The board has no MCLK. Spending GPIO 2 on one is possible but unproven; see [Alternatives considered](#alternatives-considered). |
 | 2 | Control by pins, or by I2C on the panel's own bus | The only I2C on offer is J5, with six devices on it at 0x18, 0x24, 0x51, 0x58, 0x6A/0x6B and 0x70. A DAC's address must be none of those. |
-| 3 | At most one GPIO beyond the three I2S lines | GPIO 2 is the only one left. |
+| 3 | At most one fast GPIO beyond the three I2S lines, plus two slow expander lines | GPIO 2 is the only GPIO left. EXIO6 and EXIO7 on J8 are driven over I2C, too slow for a clock but fine for a static reset, mute or clock-select line; the worked example already uses EXIO6 for XSMT. |
 | 4 | Take 3.3 V logic and its own 3.3 V from 5 V | The ESP32-C5's I/O; the panel's 3V3 rail also feeds the radio. |
 | 5 | Give an output a jack or a speaker can take directly | The board has no line, headphone or speaker-level output on any header. |
 
-A Raspberry Pi I2S DAC meets 1, 3 and 4 by construction: the Pi's 40-pin header carries no master clock (BCLK on pin 12, LRCLK on pin 35, DIN on pin 40, 5 V on pins 2 and 4, I2C on pins 3 and 5), so every Pi DAC ever made runs without one. That market is the first place to look.
+A Raspberry Pi I2S DAC HAT meets 1, 3 and 4 by construction: the Pi's 40-pin header carries no master clock (BCLK on pin 12, LRCLK on pin 35, DIN on pin 40, 5 V on pins 2 and 4, 3.3 V on pins 1 and 17, I2C on pins 3 and 5), so Pi DAC HATs are built without a host MCLK. That market is the first place to look.
 
 ## The options
 
 Three tiers by what a board needs beyond the three I2S lines and 5 V:
 
 - **Tier 0**: nothing. Configured by pins; its own clock if it needs one. Volume is applied to the samples in software.
-- **Tier 1**: I2C, over a third cable to J5. Hardware volume, read-back, filters.
-- **Tier 2**: I2C and more GPIOs than the panel has spare. Recorded; not for this panel without a different carrier.
+- **Tier 1**: I2C, over a third cable to J5. Hardware volume, read-back, filters. A board that masters the bus from its own clocks is still tier 1; the panel runs as I2S slave. One static line for a reset or a mute is still tier 1: GPIO 2 or an expander line carries it.
+- **Tier 2**: more lines than that. Recorded; not for this panel without a different carrier.
 
 Status is the maker's own lifecycle word on the date read.
 
 | Option | Where it comes from | Clock | Control | Volume | Output | Tier | Maker status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TI PCM5102A | bare modules; Pi HATs that use GPIO 18–21 only (HiFiBerry DAC+ Zero, DAC+ Light) | PLL from BCK, SCK grounded | pins | software | 2.1 Vrms line, 1 kohm minimum load | 0 | Active; TI names the TAD5242 as its newer alternative |
-| TI PCM5122 | Pi HATs (HiFiBerry DAC+ standard and DAC2 Pro, IQaudIO DAC+, Allo Boss as slave) | PLL from BCK | I2C at 0x4C to 0x4F by pins, SPI, or hardware mode | hardware | 2.1 Vrms line | 1 | Active |
-| TI TAD5242 | no modules known; 24-pin QFN | controller or target modes; whether it runs without an MCLK is not yet read from the data sheet | pins | software | 2 Vrms balanced line, 1 Vrms single-ended, 1 Vrms headphone | 0 if it needs no MCLK | Active; 120 dB dynamic range |
+| TI PCM5102A | bare modules (GY-PCM5102 class); Pi HATs that carry it | PLL from BCK, SCK grounded | pins | software | 2.1 Vrms line, 1 kohm minimum load | 0 | Active; TI names the TAD5242 and TAD5212 as its alternates |
+| TI PCM5122 | Pi HATs: HiFiBerry DAC+ standard (PLL from BCK); IQaudIO DAC+; HiFiBerry DAC+ Pro and DAC2 Pro and Allo Boss, which carry their own clocks and master the bus unless set to slave, with the Pro's clocks selected through the PCM5122's own GPIO pins over I2C | PLL from BCK, or the board's own clocks | I2C at 0x4C to 0x4F by pins, SPI, or hardware mode | hardware | 2.1 Vrms line | 1 | Active |
+| HiFiBerry DAC2 HD | Pi HAT | its own clock circuit; masters the bus | I2C for the DAC and the clocks; one reset line on Pi GPIO16 | hardware | line | 1, with GPIO 2 on Pi pin 36 as the reset line | — |
+| TI TAD5242 | no modules known; 24-pin QFN | controller or target modes; whether it runs without an MCLK is not yet read from the data sheet | pins | software | 2 Vrms balanced line, 1 Vrms single-ended; headphones at up to 62.5 mW into 16 ohm, pseudo-differential | 0 if it needs no MCLK | Active; 120 dB dynamic range |
 | TI TAD5212 | none known | as TAD5242 | I2C or SPI | hardware | as TAD5242 | 1 | Active; the software-controlled twin |
 | ESS ES9023P | Pi HATs and modules that carry an oscillator | needs an MCLK; the board's oscillator supplies it | pins | software | 2 Vrms line | 0 with the oscillator on the board | Legacy at ESS (replacement ES9033) |
 | ESS ES9018K2M | Pi HATs (Audiophonics I-Sabre K2M, generic) and bare modules; all carry a local clock | needs an MCLK; on the board | I2C at 0x48 (0x49 to 0x4B on some boards) | hardware, 0.5 dB steps | current output into the board's op-amp stage, line level | 1; runs on power-on defaults without I2C | Legacy at ESS (replacement ES9039Q2M / ES9020) |
 | ESS ES9028Q2M | Pi HATs of the I-Sabre Q2M class | on the board | I2C | hardware | line, via the board's op-amps | 1 | Legacy at ESS |
 | ESS ES9038Q2M | Pi HATs and bare modules | on the board | I2C | hardware | line, via the board's op-amps | 1 | Active at ESS (successor ES9039Q2M) |
-| ESS ES9039Q2M, ES9033Q, ES9020 | no boards known yet | — | I2C | hardware | — | — | Active; ESS's recommendations for new designs |
+| ESS Sabre, part not named | HiFiBerry DAC+ Light: "based on an ESS Sabre chip set", GPIO 18–21 only | on the board | pins | software | line | 0 | — |
+| ESS ES9039Q2M, ES9033Q, ES9020 | no boards known yet | — | I2C | hardware | — | — | ES9039Q2M and ES9033Q active; the ES9020's status is shown only as an icon on ESS's page; ESS's recommendations for new designs |
 | ADI MAX98357A | seven-pin breakouts (LRC, BCLK, DIN, GAIN, SD, GND, VIN) | none needed | pins (GAIN, SD_MODE) | software | a **speaker**: 3.2 W into 4 ohm from 5 V, one channel per chip, SD_MODE picks left, right or the mix; two boards make stereo | 0 | Production; ADI recommends the MAX98365 for new designs |
-| Cirrus WM8804 | Pi HATs of the Digi+ class | the board masters I2S from its own crystal; the panel runs as I2S slave | I2C at 0x3A or 0x3B, SPI, or hardware mode | none (digital) | AES/EBU, S/PDIF coaxial, TOSLINK | 1 | Discontinued at Cirrus; data sheet still published |
+| Cirrus WM8804 | Pi HATs of the Digi+ class | the board masters I2S from its own crystal; the panel runs as I2S slave | I2C at 0x3A or 0x3B, SPI, or hardware mode | none (digital) | S/PDIF coaxial and TOSLINK, one transmitter | 1; the Digi+ Pro adds two clock-select lines on Pi GPIO 5 and 6 | Discontinued at Cirrus; data sheet still published |
 | Hymnal | a protected board from the Grace project, available to order; Raspberry Pi header | the board masters I2S; the panel runs as I2S slave | I2C | hardware | balanced XLR and RCA analogue; AES/EBU, S/PDIF coaxial and TOSLINK digital | 1 | built, under test |
-| Any other Pi I2S DAC HAT | the market | no host MCLK, by construction | varies | varies | varies | 0 or 1 | each resolves to one of the chip rows above |
+| Any other Pi I2S DAC HAT | the market, including boards whose chip the maker does not name (HiFiBerry DAC+ Zero: GPIO 18–21 only) | no host MCLK, by construction | varies | varies | varies | 0 or 1 | each resolves to one of the chip rows above once the chip is known |
 
 What the tiers cost in firmware: tier 0 is the I2S sink alone; tier 1 adds one driver crate for the chip and one `delivery` plugin that owns its volume and mute. The sink and the decoder do not change between rows. Where the register facts for a tier-1 chip come from matters: TI, Cirrus and ADI publish their data sheets; ESS does not, and the ES9018K2M is covered instead by the project owner's published Volumio plugin for it, which already drives these registers on Raspberry Pi hardware.
 
@@ -68,11 +70,12 @@ What the tiers cost in firmware: tier 0 is the I2S sink alone; tier 1 adds one d
 
 Two sockets on the same three I2S lines, J5's I2C, 5 V and ground, so that both board families plug in without a new layout:
 
-- a 2×20 Raspberry Pi header: 5 V on pins 2 and 4, I2C on 3 and 5, BCLK on 12, LRCLK on 35, DOUT on 40, grounds, and GPIO 2 to pin 36 as the one spare line;
-- a six-pin module header: VCC, GND, BCK, LRCK, DIN and a spare for a mute or enable;
-- the PCM5102A footprint and its passives, for the soldered option, as detailed below.
+- a 2×20 Raspberry Pi header: 5 V on pins 2 and 4; 3.3 V on pins 1 and 17 from the carrier's own regulator, never the panel's 3V3; I2C on 3 and 5; BCLK on 12, LRCLK on 35, DOUT on 40; grounds; GPIO 2 to pin 36 (Pi GPIO16, the reset line a DAC2 HD wants); EXIO6 and EXIO7 to pins 29 and 31 (Pi GPIO 5 and 6, the Digi+ Pro's clock-select lines), subject to bench item 3; pins 27 and 28 unconnected, as HiFiBerry asks for the ID EEPROM pins;
+- a six-pin module header: 5 V, GND, BCK, LRCK, DIN and a spare for a mute or enable. 5 V suits the MAX98357A (2.5 to 5.5 V) and modules with their own regulator; a bare 3.3 V-only module takes the carrier's regulator instead;
+- the PCM5102A footprint and its passives, for the soldered option, as detailed below. EXIO6 serves either that footprint's XSMT or the Pi header's pin 29, not both at once;
+- reverse-current protection on the carrier's 5 V feed to J8 pin 2, since the panel ties it to its USB-C VBUS without a diode; otherwise the panel's USB-C must stay unused while the carrier powers it.
 
-Series-resistor footprints on the three lines at the sockets, fitted with 0 ohm until the bench says otherwise. HiFiBerry's own note applies to every HAT on a cable: short, and the same length for all three.
+Series-resistor footprints on the three lines at the sockets, fitted with 0 ohm until the bench says otherwise. HiFiBerry's position on cabled HATs: not a supported configuration, use a full 40-pin ribbon, and "don't even try long 30-50cm cables". Keeping the three lines the same length is this page's advice, not theirs.
 
 ## The worked example: TI PCM5102A
 
@@ -228,9 +231,9 @@ What the register leaves out, and why.
 | --- | --- |
 | ES8311 mono line out | Not reachable from a carrier board. OUTP and OUTN go only to the amplifier, and no header carries them (schematic). It would mean a wire soldered to the panel. |
 | The speaker header | The NS4150B's bridged output, for a speaker only. Neither a line nor a headphone output. A MAX98357A board is the recorded way to a better speaker. |
-| A DAC that needs the panel's master clock | Constraint 1. GPIO 2 could carry MCLK: the manual lists I2S_MCLK_out as matrix signal 12 (Table 8.12-1). Unproven, and GPIO 2 is a strapping pin. Boards that bring their own oscillator (every ESS board for the Pi) do not need this. |
-| Boards that master I2S and want more lines (HiFiBerry DAC+ Pro, DAC2 HD, Digi+ Pro) | Tier 2: I2C plus reset or clock-select GPIOs the panel does not have spare. Recorded for a carrier with its own IO expander. |
-| Headphones | No row drives headphones well: the PCM5102A's minimum load is 1 kohm, the TAD5242's headphone output is 1 Vrms pseudo-differential. A headphone stage is a separate part, not chosen. |
+| A DAC that needs the panel's master clock | Constraint 1. GPIO 2 could carry MCLK: the manual lists I2S_MCLK_out as matrix signal 12 (Table 8.12-1). Unproven, and GPIO 2 is a strapping pin. Boards that bring their own oscillator (the ESS boards for the Pi) do not need this. |
+| Boards that want more than one static line (HiFiBerry Digi+ Pro: clock select on Pi GPIO 5 and 6) | Tier 2 on GPIO 2 alone. On the carrier's Pi header EXIO6 and EXIO7 reach pins 29 and 31, which would cover it; that depends on the expander's output type, bench item 3. The DAC+ Pro needs no host line (its clocks are selected through the PCM5122 over I2C) and the DAC2 HD needs one (reset on GPIO16, which GPIO 2 reaches on pin 36): both are tier 1. |
+| Headphones | The PCM5102A's minimum load is 1 kohm, so not from it. The TAD5242 and TAD5212 drive headphones at up to 62.5 mW into 16 ohm and may be the answer, pending the MCLK question; their output is pseudo-differential, so the jack's sleeve goes to the chip's common output, not to ground. No other row drives headphones. |
 
 ## Still to prove on the bench
 
@@ -240,13 +243,13 @@ Breakout boards and HATs first, with jumper leads to J8, J6 and, for tier 1, J5.
 | --- | --- | --- | --- |
 | 1 | Sound at 44.1 and 48 kHz, 16-bit and 24-bit in 32-bit slots, from a tier-0 board | The basic claim, for the whole register | A test tone; listen, and scope both outputs |
 | 2 | The ROM's boot text on DIN stays silent | The pin choice above | Listen through a reset and a power-up |
-| 3 | EXIO6's output: push-pull or open-drain, its high level, and the edge times at XSMT | PCM5102A only. The expander runs Waveshare's firmware, and the driver has no read-back of its configuration. XSMT wants edges under 20 ns (9.3.3). | Measure with both XSMT footprints empty. Push-pull: fit the pull-down, so the DAC stays muted until the firmware unmutes it. Open-drain: fit the pull-up. Scope the edges at XSMT, and keep the buffer unless they are under 20 ns without it. |
+| 3 | EXIO6's output: push-pull or open-drain, its high level, and the edge times at XSMT | Decides the PCM5102A's XSMT arrangement and whether EXIO6 and EXIO7 can serve a HAT's reset or clock-select pins on the Pi header. The expander runs Waveshare's firmware, and the driver has no read-back of its configuration. XSMT wants edges under 20 ns (9.3.3). | Measure with both XSMT footprints empty. Push-pull: fit the pull-down, so the DAC stays muted until the firmware unmutes it. Open-drain: fit the pull-up. Scope the edges at XSMT, and keep the buffer unless they are under 20 ns without it. |
 | 4 | Signal integrity over the two cables | BCK up to 12.288 MHz at 192 kHz, across two cables | Scope BCK at the DAC at the highest rate used |
 | 5 | A tier-1 board on J5 alongside the panel's six devices | Pull-ups in parallel, addresses, bus speed | An I2C scan from the panel with the board attached; then volume and mute through its registers |
 | 6 | The panel as I2S slave to a board that masters the bus | Digital-out HATs; Hymnal | Lock, then a test tone, with the board's clock |
 | 7 | Clocks on both pin sets, the ES8311's microphone working alongside | [Keeping the microphone](#keeping-the-microphone) | Route BCK and WS to both sets; record from the microphone while playing |
 | 8 | Decode headroom on one core | Which codecs and rates decode in time; the ceiling for every row; see [[Hardware]] | Measure with the decode plugin |
-| 9 | J8 pin 2 as a 5 V input with USB-C unplugged | Boards with their own supply feed the panel, not the reverse | Schematic, then bench |
+| 9 | J8 pin 2 as a 5 V input with USB-C unplugged | Boards with their own supply feed the panel, not the reverse | Settled on paper: J8 pin 2 is the `USB_5V` net, through D3 and D2 to the 3.3 V buck (schematic), with no diode towards the USB-C VBUS pins. Remaining: measure it, and the carrier's reverse-current protection. |
 | 10 | A headphone stage | Only if a headphone socket is wanted | Choose a part. Not started. |
 
 ## Sources
@@ -259,6 +262,8 @@ Breakout boards and HATs first, with jumper leads to J8, J6 and, for tier 1, J5.
 - Analog Devices, MAX98357A product page and data sheet Rev 16: https://www.analog.com/en/products/max98357a.html
 - Cirrus Logic, WM8804 product page and data sheet Rev 4.5: https://www.cirrus.com/products/wm8804/
 - HiFiBerry, GPIO usage of HiFiBerry boards: https://www.hifiberry.com/docs/hardware/gpio-usage-of-hifiberry-boards/
+- HiFiBerry product pages for the DAC+ Light ("based on an ESS Sabre chip set"), DAC+ Zero, DAC+ Pro, DAC2 Pro, DAC2 HD and Digi+ Pro; the Raspberry Pi kernel's `hifiberry_dacplus`, `hifiberry_dacplushd` and `rpi-wm8804-soundcard` drivers for which board masters the bus, which selects clocks through the PCM5122's GPIO pins, and which needs a host GPIO
+- Texas Instruments, TAD5242 headphone drive (62.5 mW into 16 ohm): product parametrics
 - Raspberry Pi header, PCM and I2C pins: https://pinout.xyz/pinout/pcm
 - The ES9018K2M DAC Control plugin for Volumio, MIT, in volumio-plugins-sources-bookworm (`es9018k2m_dac`): register sequences and the note that every ES9018K2M HAT carries its own clock
 - Grace, the Hymnal board: available to order from the project owner; interface facts on this page only

@@ -56,5 +56,5 @@ Arrows read "depends on". Plugins never depend on each other, nor on the steward
 | --- | --- | --- |
 | The engine | Volumio on a Raspberry Pi, over the network | The panel itself |
 | Audio | None leaves the panel | I2S to an external DAC or amplifier; see [[Audio out]] |
-| Needs on the panel | Power | Power, a stereo DAC (PCM5102A) and a jack on a carrier board |
+| Needs on the panel | Power | Power, a stereo DAC and a jack on a carrier board |
 | Repository | volumio-esp-companion | this one |
