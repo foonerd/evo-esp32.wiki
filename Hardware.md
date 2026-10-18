@@ -17,7 +17,7 @@ Waveshare ESP32-C5-Touch-LCD-2.8, the same board the Volumio companion starts on
 
 ## Audio out
 
-Stereo line out comes from an external I2S DAC on a carrier board, fed from header pins through the ESP32-C5's GPIO matrix. No part is chosen. The options are recorded on [[Audio out]] against what this board can give a DAC: three I2S lines, no master clock, I2C only on the board's own bus, one spare GPIO, 5 V. Any Raspberry Pi I2S DAC fits that by construction, which is where the register starts; a soldered PCM5102A is worked through as the example of a part the carrier board carries itself.
+Stereo line out comes from an external I2S DAC on a carrier board, fed from header pins through the ESP32-C5's GPIO matrix. No part is chosen. The options are recorded on [[Audio out]] against what this board can give a DAC: three I2S lines, no master clock, I2C only on the board's own bus, one spare GPIO and two slow expander lines, 5 V. Raspberry Pi DAC HATs are built without a host master clock because the Pi header carries none, which is where the register starts; a soldered PCM5102A is worked through as the example of a part the carrier board carries itself.
 
 A mono line out from the ES8311 is not a carrier-board option. The codec's outputs reach only the amplifier, so it would mean a wire soldered to the panel.
 

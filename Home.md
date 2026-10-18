@@ -9,7 +9,7 @@ The evo fabric on a microcontroller: a standalone music player on an ESP32 touch
 | Page | What it is for |
 | --- | --- |
 | [[Hardware]] | The first board, what it has for a player, what it lacks, and what a carrier board adds. |
-| [[Audio out]] | What the panel gives a DAC, the options recorded against it (Raspberry Pi DAC HATs, bare I2S modules, TI, ESS, a speaker amplifier, digital out, Hymnal), the carrier-board shape, the PCM5102A worked through, and what is still to prove on the bench. |
+| [[Audio out]] | What the panel gives a DAC, the options recorded against it (Raspberry Pi DAC HATs, bare I2S modules, DAC chips from TI and ESS, a speaker amplifier, digital-out boards, and the Hymnal board), the carrier-board shape, the PCM5102A worked through, and what is still to prove on the bench. |
 
 ## How it is put together
 
