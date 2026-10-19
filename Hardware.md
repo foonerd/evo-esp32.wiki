@@ -17,6 +17,16 @@ Waveshare ESP32-C5-Touch-LCD-2.8, the same board the Volumio companion starts on
 
 ## Audio out
 
+### What the board plays
+
+| | Plays | Does not play |
+| --- | --- | --- |
+| Rates | 44.1, 48, 88.2 and 96 kHz, at real time | 176.4 and 192 kHz. A single RISC-V core at 240 MHz decodes 192 kHz/24-bit FLAC at 0.38 of real time with Symphonia's decoder and at about 0.8 with Espressif's; the ES8311 has no mode above 96 kHz either. |
+| Depth | 16 and 24 bit (24 is brought to 16 at the sink; the ES8311 and the I2S slots are 16-bit) | |
+| Codecs | FLAC, MP3 (Espressif's fixed-point decoder), WAV, raw PCM | Anything else on the card is listed and passed over |
+
+The player knows the rate before it opens a file: the listing reads a FLAC's STREAMINFO and a WAV's `fmt` chunk. A track above the ceiling is shown greyed in the library, a tap on it does nothing, and the shuffle passes it over without a sound. This is a limit of the chip, not of the firmware: the lever would be a second core or a hardware decoder, which this board has not got.
+
 Stereo line out comes from an external I2S DAC on a carrier board, fed from header pins through the ESP32-C5's GPIO matrix. No part is chosen. The options are recorded on [[Audio out]] against what this board can give a DAC: three I2S lines, no master clock, I2C only on the board's own bus, one spare GPIO and two slow expander lines, 5 V. Raspberry Pi DAC HATs are built without a host master clock because the Pi header carries none, which is where the register starts; a soldered PCM5102A is worked through as the example of a part the carrier board carries itself.
 
 A mono line out from the ES8311 is not a carrier-board option. The codec's outputs reach only the amplifier, so it would mean a wire soldered to the panel.
