@@ -21,7 +21,7 @@ Waveshare ESP32-C5-Touch-LCD-2.8, the same board the Volumio companion starts on
 
 | | Plays | Does not play |
 | --- | --- | --- |
-| Rates | 44.1, 48, 88.2 and 96 kHz, at real time | 176.4 and 192 kHz. A single RISC-V core at 240 MHz decodes 192 kHz/24-bit FLAC at 0.38 of real time with Symphonia's decoder and at about 0.8 with Espressif's; the ES8311 has no mode above 96 kHz either. |
+| Rates | 44.1 and 96 kHz, measured at real time on the bench; 48 and 88.2 kHz are under the same ceiling and not yet played on it | 176.4 and 192 kHz. A single RISC-V core at 240 MHz decodes 192 kHz/24-bit FLAC at 0.38 of real time with Symphonia's decoder and at about 0.8 with Espressif's; the ES8311 has no mode above 96 kHz either. |
 | Depth | 16 and 24 bit (24 is brought to 16 at the sink; the ES8311 and the I2S slots are 16-bit) | |
 | Codecs | FLAC, MP3 (Espressif's fixed-point decoder), WAV, raw PCM | Anything else on the card is listed and passed over |
 
