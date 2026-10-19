@@ -2,14 +2,15 @@
 
 The evo fabric on a microcontroller: a standalone music player on an ESP32 touch panel, built the way an evo device is built. A declared catalogue describes the device; plugins stock its slots and never address each other; one steward owns the state and serves what the panel draws and what a phone or another player reads.
 
-**Where the project stands.** The fabric exists and runs on the host, as an ordinary Rust workspace: the SDK with the audio slot contracts typed in, the steward, the catalogue tool, three audio plugins (a file source, a simulated decoder, a null output) and a host distribution that compiles its catalogue in, plays a track end to end and draws the companion's face from the projections. Every device-shaped crate builds for bare-metal RISC-V. No board runs it yet; it meets the board through the hardware layers of [volumio-esp-companion](https://github.com/foonerd/volumio-esp-companion), which has a firmware for the first board awaiting its bench run.
+**Where the project stands.** The fabric runs on the first board. The firmware for the Waveshare ESP32-C5-Touch-LCD-2.8 compiles its catalogue in, mounts the card, and plays FLAC, WAV and MP3 from it through the on-board codec and, on the same frames, through a Raspberry Pi DAC HAT on the headers; the panel draws the face from the steward's projections. 44.1 and 96 kHz play at real time; 192 kHz is beyond the chip. The same fabric runs on the host as an ordinary Rust workspace, where every plugin is tested and the face is rendered to a PNG. It meets the board through the hardware layers of [volumio-esp-companion](https://github.com/foonerd/volumio-esp-companion): bring-up, display, touch, the card, the codec and DAC drivers.
 
 ## Start here
 
 | Page | What it is for |
 | --- | --- |
 | [[Hardware]] | The first board, what it has for a player, what it lacks, and what a carrier board adds. |
-| [[Audio out]] | What the panel gives a DAC, the options recorded against it (Raspberry Pi DAC HATs, bare I2S modules, DAC chips from TI and ESS, a speaker amplifier, digital-out boards, and the Hymnal board), the carrier-board shape, the PCM5102A worked through, and what is still to prove on the bench. |
+| [[Boards]] | The ESP32 touch panels recorded as targets for the player, by role: the one on the bench, the next to buy, the rest by what they would prove, and the ones that do not fit. |
+| [[Audio out]] | What the panel gives a DAC, the options recorded against it (Raspberry Pi DAC HATs, bare I2S modules, DAC chips from TI and ESS, a speaker amplifier, digital-out boards, and the Hymnal board), the wiring of a Pi HAT to the panel, the carrier-board shape, the PCM5102A worked through, and what is still to prove on the bench. |
 
 ## How it is put together
 
@@ -27,7 +28,7 @@ flowchart LR
 
 What carries from evo-core is the shape, not the code: a catalogue resolved when the firmware is built; plugin crates admitted in-process; a steward that owns subjects, emits happenings and serves projections; one network client protocol outward. Processes, Unix sockets and runtime admission have no equivalent on a microcontroller and are replaced by what does.
 
-What this repository does not write: pins, bring-up, display, touch, IO expander, Wi-Fi, configuration store, HTTP, nor the pages themselves. Those are the companion project's crates, consumed by commit until its first tag. One hardware layer, two applications: the Volumio companion and this player. The panel here is a consumer of the steward's projections, drawing with the companion's `core`; the same pages, fed from the fabric instead of from a Volumio over the network.
+What this repository does not write: pins, bring-up, display, touch, IO expander, Wi-Fi, configuration store, HTTP, nor the pages themselves. Those are the companion project's crates, consumed by tag where one exists and by commit where the work is ahead of it. One hardware layer, two applications: the Volumio companion and this player. The panel here is a consumer of the steward's projections, drawing with the companion's `core`; the same pages, fed from the fabric instead of from a Volumio over the network.
 
 ```mermaid
 flowchart TB
@@ -36,7 +37,7 @@ flowchart TB
     cat[catalogue · std · the host tool, emits the catalogue as Rust]
     plugins[plugins/org.evoframework.* · stock the slots]
     host[distributions/host · the fabric on a desktop, panel to PNG]
-    fw[firmware/&lt;board&gt; · the fabric on a board · none yet]
+    fw[firmware/waveshare-esp32-c5-touch-lcd-28 · the fabric on the board]
 
     steward --> sdk
     plugins --> sdk

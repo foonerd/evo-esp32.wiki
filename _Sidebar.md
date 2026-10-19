@@ -2,4 +2,5 @@
 
 - [[Home]]
 - [[Hardware]]
+- [[Boards]]
 - [[Audio out]]

@@ -2,17 +2,17 @@
 
 How the player gets audio out of the Waveshare ESP32-C5-Touch-LCD-2.8: what the panel offers any DAC, the options recorded against it, the carrier-board shape that accepts them, the PCM5102A as the worked example of a soldered-down part, and what is still to be proven on the bench. The board itself is on [[Hardware]].
 
-Facts are from the data sheets, manuals, maker pages and schematic listed at the end, read 18 October 2026, and carry their section, table or figure numbers. Anything not yet measured on a board says so.
+Facts are from the data sheets, manuals, maker pages and schematic listed at the end, read 18 October 2026, and carry their section, table or figure numbers. Bench facts carry their date. Anything not yet measured on a board says so.
 
 ## Where things stand
 
 | Item | Standing |
 | --- | --- |
 | DAC | No part chosen. Options recorded below against the panel's constraints; the choice is made with a board on the bench, not before. |
-| Wiring to the panel | Three I2S lines on fixed pins, proposed on this page. Not built. |
+| Wiring to the panel | Three I2S lines on fixed header pins, wired and proven on the bench with a Raspberry Pi DAC HAT; see [Wiring a Pi-HAT DAC](#wiring-a-pi-hat-dac). |
 | Carrier board | Not designed. Shape recorded: a Raspberry Pi header and a six-pin module header on the same three lines, plus the PCM5102A footprint as the soldered option. Peter of PIXIS lays it out once the bench has proven the wiring. |
-| Firmware | Not written. The sink is the panel's I2S peripheral; each DAC family is one `delivery/output` plugin. The SDK's delivery contract already names the sink `i2s-dac`. |
-| Bench | Nothing measured. See [Still to prove on the bench](#still-to-prove-on-the-bench). |
+| Firmware | The I2S sink with its software volume, the ES8311 codec driver and an ES9018K2M driver exist in the firmware for this board. One `delivery/output` plugin per DAC family is still to come. The SDK's delivery contract names the sink `i2s-dac`. |
+| Bench | A tier-0 HAT plays FLAC and MP3 from the card at real time at 44.1 and 96 kHz; 192 kHz is beyond the chip. A tier-1 board on J5 is not yet tried. See [Still to prove on the bench](#still-to-prove-on-the-bench). |
 
 ## What the board gives a DAC
 
@@ -28,9 +28,9 @@ Each constraint follows from the list above. An option that fails one is still r
 
 | # | Constraint | Because |
 | --- | --- | --- |
-| 1 | Run from BCK and LRCK alone, or bring its own master clock | The board has no MCLK. Spending GPIO 2 on one is possible but unproven; see [Alternatives considered](#alternatives-considered). |
+| 1 | Run from BCK and LRCK alone, or bring its own master clock | The board has no MCLK. Spending GPIO 12 on one is possible but unproven; see [Alternatives considered](#alternatives-considered). |
 | 2 | Control by pins, or by I2C on the panel's own bus | The only I2C on offer is J5, with six devices on it at 0x18, 0x24, 0x51, 0x58, 0x6A/0x6B and 0x70. A DAC's address must be none of those. |
-| 3 | At most one fast GPIO beyond the three I2S lines, plus two slow expander lines | GPIO 2 is the only GPIO left. EXIO6 and EXIO7 on J8 are driven over I2C, too slow for a clock but fine for a static reset, mute or clock-select line; the worked example already uses EXIO6 for XSMT. |
+| 3 | At most one fast GPIO beyond the three I2S lines, plus two slow expander lines | GPIO 12 is the only GPIO left. EXIO6 and EXIO7 on J8 are driven over I2C, too slow for a clock but fine for a static reset, mute or clock-select line; the worked example already uses EXIO6 for XSMT. |
 | 4 | Take 3.3 V logic and its own 3.3 V from 5 V | The ESP32-C5's I/O; the panel's 3V3 rail also feeds the radio. |
 | 5 | Give an output a jack or a speaker can take directly | The board has no line, headphone or speaker-level output on any header. |
 
@@ -41,7 +41,7 @@ A Raspberry Pi I2S DAC HAT meets 1, 3 and 4 by construction: the Pi's 40-pin hea
 Three tiers by what a board needs beyond the three I2S lines and 5 V:
 
 - **Tier 0**: nothing. Configured by pins; its own clock if it needs one. Volume is applied to the samples in software.
-- **Tier 1**: I2C, over a third cable to J5. Hardware volume, read-back, filters. A board that masters the bus from its own clocks is still tier 1; the panel runs as I2S slave. One static line for a reset or a mute is still tier 1: GPIO 2 or an expander line carries it.
+- **Tier 1**: I2C, over a third cable to J5. Hardware volume, read-back, filters. A board that masters the bus from its own clocks is still tier 1; the panel runs as I2S slave. One static line for a reset or a mute is still tier 1: GPIO 12 or an expander line carries it.
 - **Tier 2**: more lines than that. Recorded; not for this panel without a different carrier.
 
 Status is the maker's own lifecycle word on the date read.
@@ -50,7 +50,7 @@ Status is the maker's own lifecycle word on the date read.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TI PCM5102A | bare modules (GY-PCM5102 class); Pi HATs that carry it | PLL from BCK, SCK grounded | pins | software | 2.1 Vrms line, 1 kohm minimum load | 0 | Active; TI names the TAD5242 and TAD5212 as its alternates |
 | TI PCM5122 | Pi HATs: HiFiBerry DAC+ standard (PLL from BCK); IQaudIO DAC+; HiFiBerry DAC+ Pro and DAC2 Pro and Allo Boss, which carry their own clocks and master the bus unless set to slave, with the Pro's clocks selected through the PCM5122's own GPIO pins over I2C | PLL from BCK, or the board's own clocks | I2C at 0x4C to 0x4F by pins, SPI, or hardware mode | hardware | 2.1 Vrms line | 1 | Active |
-| HiFiBerry DAC2 HD | Pi HAT: TI PCM1792A DAC at I2C 0x4C and its clock generator at 0x62 (kernel overlay); neither address collides with the panel's devices | its own clock circuit; masters the bus | I2C for the DAC and the clocks; one reset line on Pi GPIO16, active low | hardware | line | 1, with GPIO 2 on Pi pin 36 as the reset line | — |
+| HiFiBerry DAC2 HD | Pi HAT: TI PCM1792A DAC at I2C 0x4C and its clock generator at 0x62 (kernel overlay); neither address collides with the panel's devices | its own clock circuit; masters the bus | I2C for the DAC and the clocks; one reset line on Pi GPIO16, active low | hardware | line | 1, with GPIO 12 on Pi pin 36 as the reset line | — |
 | TI TAD5242 | no modules known; 24-pin QFN | controller or target modes; whether it runs without an MCLK is not yet read from the data sheet | pins | software | 2 Vrms balanced line, 1 Vrms single-ended; headphones at up to 62.5 mW into 16 ohm, pseudo-differential | 0 if it needs no MCLK | Active; 120 dB dynamic range |
 | TI TAD5212 | none known | as TAD5242 | I2C or SPI | hardware | as TAD5242 | 1 | Active; the software-controlled twin |
 | ESS ES9023P | Pi HATs and modules that carry an oscillator | needs an MCLK; the board's oscillator supplies it | pins | software | 2 Vrms line | 0 with the oscillator on the board | Legacy at ESS (replacement ES9033) |
@@ -66,11 +66,38 @@ Status is the maker's own lifecycle word on the date read.
 
 What the tiers cost in firmware: tier 0 is the I2S sink alone; tier 1 adds one driver crate for the chip and one `delivery` plugin that owns its volume and mute. The sink and the decoder do not change between rows. Where the register facts for a tier-1 chip come from matters: TI, Cirrus and ADI publish their data sheets; ESS does not, and the ES9018K2M is covered instead by the project owner's published Volumio plugin for it, which already drives these registers on Raspberry Pi hardware.
 
+## Wiring a Pi-HAT DAC
+
+The bench form, before any carrier board: a Raspberry Pi I2S DAC HAT on jumper wires to the panel's headers. The firmware mirrors the panel's I2S output onto three header pins through the GPIO matrix, so the HAT hears the same frames as the on-board codec.
+
+![A Pi-HAT DAC on the panel's headers: BCLK and LRCLK from J8, data from J6, I2C from J5](images/audio-out/hat-wiring.png)
+
+| Signal | Pi header pin | Panel header pin | ESP32-C5 GPIO |
+| --- | --- | --- | --- |
+| BCLK | 12 (GPIO 18, PCM CLK) | J8 pin 7 | GPIO 2 |
+| LRCLK | 35 (GPIO 19, PCM FS) | J8 pin 8 | GPIO 3 |
+| DATA, into the DAC | 40 (GPIO 21, PCM DOUT) | J6 pin 2, TXD | GPIO 11 |
+| GND | 6, or any ground pin | J8 pin 5, or any ground pin | — |
+| SDA, tier 1 only | 3 (GPIO 2, SDA1) | J5 pin 2 | GPIO 0 |
+| SCL, tier 1 only | 5 (GPIO 3, SCL1) | J5 pin 1 | GPIO 1 |
+
+Pin 1 of each panel header is as Waveshare's schematic numbers it; check the silkscreen. J8 is the SH1.0 12-pin header, J6 the UART header and J5 the I2C header, pictured on the companion wiki's [Boards](https://github.com/foonerd/volumio-esp-companion/wiki/Boards) page.
+
+- **Power.** The HAT takes its 5 V from its own supply, never from J8 pin 2. That pin is the panel's USB-C VBUS with no diode between them, so a HAT's supply on it back-feeds the USB port; on the bench a board fed from that pin put a steady tone on the output, which left with the wire. A board that must run from the panel takes the filter in [Powering a DAC board from the panel](#powering-a-dac-board-from-the-panel). Leave every 3V3 pin unconnected; both sides are 3.3 V logic.
+- **Clocks.** The panel is the I2S master and offers no master clock; a HAT brings its own oscillator, as Pi HATs do by construction.
+- **I2C.** Only for a tier-1 board. J5 is the panel's own bus, with the six devices and the 2 kΩ pull-ups listed under [What any option must fit](#what-any-option-must-fit). The firmware probes 0x48 for an ES9018K2M at every boot and brings one up when it answers; a pins-only board needs nothing said to it.
+- **The console.** J6 is UART0. The firmware moves the console to the USB Serial/JTAG port so that TXD is free for data; the serial link to a Pi on the companion's Connections page is not available alongside a HAT.
+- **Volume.** One level for the speaker and the HAT, applied to the samples in the sink from the `output` subject; the ES8311 and an ES9018K2M sit at full scale.
+
+At boot the firmware logs the pins it drives: `i2s0: mirrored for a HAT: BCLK GPIO2 (J8.7), WS GPIO3 (J8.8), DATA GPIO11 (J6 TXD)`.
+
+Proven on the bench, 18 and 19 October 2026, with an ES9018-based I2S-only HAT on its own clock (tier 0): a 1 kHz tone; FLAC at 44.1 and 96 kHz and MP3 at 44.1 kHz from the card, at real time; the sink's volume at 40 %. Not yet: a tier-1 board on J5, 24-bit audio in 32-bit slots (the sink runs 16-bit slots), the panel as I2S slave.
+
 ## Carrier board
 
 Two sockets on the same three I2S lines, J5's I2C, 5 V and ground, so that both board families plug in without a new layout:
 
-- a 2×20 Raspberry Pi header: 5 V on pins 2 and 4; 3.3 V on pins 1 and 17 from the carrier's own regulator, never the panel's 3V3; I2C on 3 and 5; BCLK on 12, LRCLK on 35, DOUT on 40; grounds; GPIO 2 to pin 36 (Pi GPIO16), which is both the panel's one fast spare line and the DAC2 HD's active-low reset; EXIO6 and EXIO7 to pins 29 and 31 (Pi GPIO 5 and 6, the Digi+ Pro's clock-select lines), subject to bench item 3; pins 27 and 28 unconnected, as HiFiBerry asks for the ID EEPROM pins;
+- a 2×20 Raspberry Pi header: 5 V on pins 2 and 4; 3.3 V on pins 1 and 17 from the carrier's own regulator, never the panel's 3V3; I2C on 3 and 5; BCLK on 12, LRCLK on 35, DOUT on 40; grounds; GPIO 12 to pin 36 (Pi GPIO16), which is both the panel's one spare fast line and the DAC2 HD's active-low reset; EXIO6 and EXIO7 to pins 29 and 31 (Pi GPIO 5 and 6, the Digi+ Pro's clock-select lines), subject to bench item 3; pins 27 and 28 unconnected, as HiFiBerry asks for the ID EEPROM pins;
 - a six-pin module header: 5 V, GND, BCK, LRCK, DIN and a spare for a mute or enable. 5 V suits the MAX98357A (2.5 to 5.5 V) and modules with their own regulator; a bare 3.3 V-only module takes the carrier's regulator instead;
 - the PCM5102A footprint and its passives, for the soldered option, as detailed below. EXIO6 serves either that footprint's XSMT or the Pi header's pin 29, not both at once;
 - reverse-current protection on the carrier's 5 V feed to J8 pin 2, since the panel ties it to its USB-C VBUS without a diode; otherwise the panel's USB-C must stay unused while the carrier powers it.
@@ -150,8 +177,8 @@ flowchart LR
         ldo["3.3 V regulator<br/>from 5 V"]
         jack["Line out jack"]
     end
-    i2s -- "BCK: GPIO 3, J8 pin 8" --> dac
-    i2s -- "LRCK: GPIO 12, J6 pin 1" --> dac
+    i2s -- "BCK: GPIO 2, J8 pin 7" --> dac
+    i2s -- "LRCK: GPIO 3, J8 pin 8" --> dac
     i2s -- "DIN: GPIO 11, J6 pin 2" --> dac
     exp -- "EXIO6, J8 pin 9" --> buf
     buf -- "XSMT" --> dac
@@ -161,8 +188,8 @@ flowchart LR
 
 | PCM5102A pin | Name | Connects to | Note |
 | --- | --- | --- | --- |
-| 13 | BCK | GPIO 3, J8 pin 8 | I2S bit clock |
-| 15 | LRCK | GPIO 12, J6 pin 1 (UART RXD) | I2S word clock |
+| 13 | BCK | GPIO 2, J8 pin 7 | I2S bit clock |
+| 15 | LRCK | GPIO 3, J8 pin 8 | I2S word clock |
 | 14 | DIN | GPIO 11, J6 pin 2 (UART TXD) | I2S data |
 | 12 | SCK | Ground | Starts the PLL: 3-wire mode (9.3.5.3) |
 | 16 | FMT | Ground | I2S format |
@@ -174,13 +201,13 @@ flowchart LR
 | 6, 7 | OUTL, OUTR | The jack, through the output filter | |
 | 2, 4, 5, 18 | CAPP, CAPM, VNEG, LDOO | Capacitors only | See [Carrier board](#carrier-board) |
 
-Left free: GPIO 2 (J8 pin 7) and EXIO7 (J8 pin 10). Not used by the DAC: the panel's 3V3 on J8 pin 6 and J6 pin 3; the DAC has its own regulator.
+Left free: GPIO 12 (J6 pin 1) and EXIO7 (J8 pin 10). Not used by the DAC: the panel's 3V3 on J8 pin 6 and J6 pin 3; the DAC has its own regulator.
 
 ### Why these pins
 
-- **Strapping.** GPIO 2 and GPIO 3 are strapping pins, MTMS and MTDI, both floating by default (ESP32-C5 data sheet, Table 3-1). MTDI selects the SDIO sampling edge (3.2, Table 3-4); MTMS has no function described. Normal SPI boot depends only on GPIO 28 being high (3.1, Table 3-3). The data sheet adds that a pin "connected to an external high-impedance circuit" keeps its internal default (Section 3). BCK takes GPIO 3 into a high-impedance DAC input, the carrier board puts no pull resistor on it, and GPIO 2 stays free.
+- **Strapping.** GPIO 2 and GPIO 3 are strapping pins, MTMS and MTDI, both floating by default (ESP32-C5 data sheet, Table 3-1). MTDI selects the SDIO sampling edge (3.2, Table 3-4); MTMS has no function described. Normal SPI boot depends only on GPIO 28 being high (3.1, Table 3-3). The data sheet adds that a pin "connected to an external high-impedance circuit" keeps its internal default (Section 3). BCK and LRCK take them into high-impedance DAC inputs, and the carrier board puts no pull resistor on either. On the bench the panel boots and plays with both wired to a HAT.
 - **Boot messages.** GPIO 11 is UART0 TXD, where the ROM prints its boot messages by default (3.3, Table 3-5). DIN takes it rather than a clock: during boot BCK is idle, so the DAC has no valid clocks and does not power up (PCM5102A 11.5.2), and the text cannot reach the output. To confirm by listening through a reset; bench item 2.
-- **Reset state.** GPIO 12 is UART0 RXD, with its weak pull-up on at reset (ESP32-C5 data sheet, Table 2-1). LRCK sits high and still until the firmware drives it.
+- **The spare line.** GPIO 12 is UART0 RXD, with its weak pull-up on at reset (ESP32-C5 data sheet, Table 2-1). Held high through reset, it suits an active-low reset such as the DAC2 HD's: released until the firmware drives it.
 - **The console.** J6 is UART0, the serial console by default. A board with this DAC moves the console to USB Serial/JTAG (GPIO 13 and 14, J8 pins 3 and 4). The serial link to a Raspberry Pi on the companion wiki's [Connections](https://github.com/foonerd/volumio-esp-companion/wiki/Connections) page is not available alongside it.
 - **Two cables.** The three I2S lines cross both J8 and J6. At 48 kHz and 64 fs, BCK is 3.072 MHz, a period of about 325 ns; at 192 kHz it is 12.288 MHz, about 81 ns. Keep both cables short and the same length. The series-resistor footprints on the carrier board are there if the bench shows ringing.
 
@@ -217,14 +244,14 @@ Power-down:
 
 ## Firmware
 
-None of it is written. What is common to every option, then what the PCM5102A adds.
+The sink, the ES8311 driver and the ES9018K2M driver exist in the firmware for this board; the per-family `delivery` plugins do not yet. What is common to every option, then what the PCM5102A adds.
 
 For every option:
 
-- **The sink.** The panel's I2S peripheral in standard (Philips) mode, stereo, on BCK GPIO 3, WS GPIO 12, DOUT GPIO 11 through the GPIO matrix, MCLK unused (`I2S_GPIO_UNUSED`). The panel is I2S master for a tier-0 or tier-1 DAC; it is I2S slave (`I2S_ROLE_SLAVE`, BCLK and WS as inputs on the same pins) for a board that masters the bus from its own clock, as digital-out HATs generally do and as Hymnal does.
-- **Slot width.** In ESP-IDF the slot width is the number of BCLK ticks per slot. Set it explicitly: 16 bits gives 32 fs, 32 bits gives 64 fs; 24-bit audio goes out in 32-bit slots, since a 24-bit slot would give 48 fs, which few DACs' PLLs accept.
-- **Speaker path off.** The NS4150B is held off by a 10 kohm pull-down on its enable until EXIO3 drives it high (schematic, R21); the firmware leaves EXIO3 low. The ES8311's DAC can be powered down over I2C.
-- **Volume.** Tier 0: digital, applied to the samples before they reach I2S, from the level on the `output` subject. Tier 1: the DAC's own registers, through that chip's `delivery` plugin.
+- **The sink.** The panel's I2S peripheral in standard (Philips) mode, stereo, on the codec's pins and mirrored through the GPIO matrix onto BCK GPIO 2, WS GPIO 3, DOUT GPIO 11, MCLK unused (`I2S_GPIO_UNUSED`). The panel is I2S master for a tier-0 or tier-1 DAC; it is I2S slave (`I2S_ROLE_SLAVE`, BCLK and WS as inputs on the same pins) for a board that masters the bus from its own clock, as digital-out HATs generally do and as Hymnal does.
+- **Slot width.** In ESP-IDF the slot width is the number of BCLK ticks per slot. Set it explicitly: 16 bits gives 32 fs, 32 bits gives 64 fs. The sink runs 16-bit slots today; the intended form is 32-bit slots with the gain applied before the shift, so that 24-bit audio and a software volume keep their bits. A 24-bit slot would give 48 fs, which few DACs' PLLs accept.
+- **The speaker.** The NS4150B is held off by a 10 kohm pull-down on its enable until EXIO3 drives it high (schematic, R21). The firmware enables it, so the speaker plays the same frames as a HAT; a `delivery` plugin that owns an external DAC will leave it off. The ES8311's DAC can also be powered down over I2C.
+- **Volume.** One level on the `output` subject, applied to the samples in the sink before they reach I2S; the ES8311 and an ES9018K2M sit at full scale. Tier 1 later: the DAC's own registers, through that chip's `delivery` plugin.
 - **Sink name.** `i2s-dac`, as the delivery contract in `sdk/src/contract/audio.rs` names it.
 
 For the PCM5102A:
@@ -239,7 +266,7 @@ For the PCM5102A:
 
 ### Keeping the microphone
 
-If the ES8311's microphone has to work while the DAC plays (voice control has been asked about), the codec still needs BCLK and LRCK on GPIO 24 and 25 while the DAC takes them on GPIO 3 and 12. Three documented facts make that plausible; none is tried:
+If the ES8311's microphone has to work while the DAC plays (voice control has been asked about), the codec still needs BCLK and LRCK on GPIO 24 and 25 while the DAC takes them on GPIO 2 and 3. The clocks on both pin sets are what the firmware already does; the microphone alongside is not tried:
 
 - **One signal on several pins.** The ESP32-C5 manual says "the output signal from a single peripheral can be sent to multiple pins simultaneously" (TRM 8.5.4, note). It lists I2SO_BCK_out and I2SO_WS_out as matrix signals 13 and 14 (Table 8.12-1).
 - **Shared clocks.** In full duplex, the TX and RX channels share BCLK and WS (ESP-IDF I2S guide).
@@ -255,8 +282,8 @@ What the register leaves out, and why.
 | --- | --- |
 | ES8311 mono line out | Not reachable from a carrier board. OUTP and OUTN go only to the amplifier, and no header carries them (schematic). It would mean a wire soldered to the panel. |
 | The speaker header | The NS4150B's bridged output, for a speaker only. Neither a line nor a headphone output. A MAX98357A board is the recorded way to a better speaker. |
-| A DAC that needs the panel's master clock | Constraint 1. GPIO 2 could carry MCLK: the manual lists I2S_MCLK_out as matrix signal 12 (Table 8.12-1). Unproven, and GPIO 2 is a strapping pin. Boards that bring their own oscillator (the ESS boards for the Pi) do not need this. |
-| Boards that want more than one static line (HiFiBerry Digi+ Pro: clock select on Pi GPIO 5 and 6) | Tier 2 on GPIO 2 alone. On the carrier's Pi header EXIO6 and EXIO7 reach pins 29 and 31, which would cover it; that depends on the expander's output type, bench item 3. The DAC+ Pro needs no host line (its clocks are selected through the PCM5122 over I2C) and the DAC2 HD needs one (reset on GPIO16, which GPIO 2 reaches on pin 36): both are tier 1. |
+| A DAC that needs the panel's master clock | Constraint 1. GPIO 12 could carry MCLK: the manual lists I2S_MCLK_out as matrix signal 12 (Table 8.12-1). Unproven. Boards that bring their own oscillator (the ESS boards for the Pi) do not need this. |
+| Boards that want more than one static line (HiFiBerry Digi+ Pro: clock select on Pi GPIO 5 and 6) | Tier 2 on GPIO 12 alone. On the carrier's Pi header EXIO6 and EXIO7 reach pins 29 and 31, which would cover it; that depends on the expander's output type, bench item 3. The DAC+ Pro needs no host line (its clocks are selected through the PCM5122 over I2C) and the DAC2 HD needs one (reset on GPIO16, which GPIO 12 reaches on pin 36): both are tier 1. |
 | Headphones | The PCM5102A's minimum load is 1 kohm, so not from it. The TAD5242 and TAD5212 drive headphones at up to 62.5 mW into 16 ohm and may be the answer, pending the MCLK question; their output is pseudo-differential, so the jack's sleeve goes to the chip's common output, not to ground. No other row drives headphones. |
 
 ## Still to prove on the bench
@@ -265,11 +292,11 @@ Breakout boards and HATs first, with jumper leads to J8, J6 and, for tier 1, J5.
 
 | # | What | Why | How |
 | --- | --- | --- | --- |
-| 1 | Sound at 44.1 and 48 kHz, 16-bit and 24-bit in 32-bit slots, from a tier-0 board | The basic claim, for the whole register | A test tone; listen, and scope both outputs |
+| 1 | Sound at 44.1 and 48 kHz, 16-bit and 24-bit in 32-bit slots, from a tier-0 board | The basic claim, for the whole register | Done at 44.1 and 96 kHz in 16-bit slots (tone, FLAC, MP3; 18 and 19 October 2026). Open: 48 kHz, and 24-bit in 32-bit slots. |
 | 2 | The ROM's boot text on DIN stays silent | The pin choice above | Listen through a reset and a power-up |
 | 3 | EXIO6's output: push-pull or open-drain, its high level, and the edge times at XSMT | Decides the PCM5102A's XSMT arrangement and whether EXIO6 and EXIO7 can serve a HAT's reset or clock-select pins on the Pi header. The expander runs Waveshare's firmware, and the driver has no read-back of its configuration. XSMT wants edges under 20 ns (9.3.3). | Measure with both XSMT footprints empty. Push-pull: fit the pull-down, so the DAC stays muted until the firmware unmutes it. Open-drain: fit the pull-up. Scope the edges at XSMT, and keep the buffer unless they are under 20 ns without it. |
 | 4 | Signal integrity over the two cables | BCK up to 12.288 MHz at 192 kHz, across two cables | Scope BCK at the DAC at the highest rate used |
-| 5 | A tier-1 board on J5 alongside the panel's six devices | Pull-ups in parallel, addresses, bus speed | An I2C scan from the panel with the board attached; then volume and mute through its registers |
+| 5 | A tier-1 board on J5 alongside the panel's six devices | Pull-ups in parallel, addresses, bus speed | The firmware already probes 0x48 at every boot; no tier-1 board has been attached yet. Then volume and mute through its registers |
 | 6 | The panel as I2S slave to a board that masters the bus | Digital-out HATs; Hymnal | Lock, then a test tone, with the board's clock |
 | 7 | Clocks on both pin sets, the ES8311's microphone working alongside | [Keeping the microphone](#keeping-the-microphone) | Route BCK and WS to both sets; record from the microphone while playing |
 | 8 | Decode headroom on one core | Which codecs and rates decode in time; the ceiling for every row; see [[Hardware]] | Measure with the decode plugin |

@@ -29,12 +29,9 @@ Free GPIOs on the board's headers, from the schematic, with what the ESP32-C5 da
 | J6, UART 4-pin | 1 RXD (GPIO 12), 2 TXD (GPIO 11), 3 3V3, 4 GND | GPIO 11, GPIO 12 | UART0, the serial console by default, and where the ROM prints its boot messages (3.3). Free once the console moves to the USB port. |
 | J5, I2C 4-pin | 1 SCL (GPIO 1), 2 SDA (GPIO 0), 3 3V3, 4 GND | none | The board's own shared I2C bus, with 2 kohm pull-ups: touch, IO expander, codec, IMU, clock and humidity sensor hang on it. Not available for I2S. |
 
-A stereo I2S DAC needs three signals (bit clock, word clock, data), and four free GPIOs are on the headers, so the stereo route fits without touching the board.
+A stereo I2S DAC needs three signals (bit clock, word clock, data), and four free GPIOs are on the headers, so the stereo route fits without touching the board. The firmware uses GPIO 2 for the bit clock, GPIO 3 for the word clock and GPIO 11 for data, leaving GPIO 12 spare; a Raspberry Pi DAC HAT on those pins plays from the card, and the wiring is on [[Audio out]].
 
-One constraint shapes it. The ESP32-C5 has a single I2S controller, and its transmit channel is already wired to the onboard ES8311. An external DAC does not get an I2S of its own: it takes that same transmit channel on header pins. Two ways to do that:
-
-- **DAC only.** Point the channel's pins at the header, leaving the codec without clocks.
-- **DAC and microphone together.** Present the clocks on both sets of pins at once. The manual allows one peripheral output on several pins (TRM 8.5.4). Not yet tried; see [[Audio out]].
+One constraint shapes it. The ESP32-C5 has a single I2S controller, and its transmit channel is already wired to the onboard ES8311. An external DAC does not get an I2S of its own: it takes that same transmit channel on header pins, through the GPIO matrix, which allows one peripheral output on several pins at once (TRM 8.5.4). The firmware does this: the codec keeps its clocks on GPIO 24 and 25 and its playback data on GPIO 26 while the header pins carry the same signals, so the speaker and the DAC play the same frames. Whether the codec's microphone can record at the same time is not yet tried; see [[Audio out]].
 
 ## The carrier board
 
@@ -47,7 +44,7 @@ For the player it adds:
 
 - a Raspberry Pi header and a six-pin module header on the same three I2S lines, the board's I2C and 5 V, so a DAC HAT or a bare module plugs in
 - the PCM5102A footprint, its low-noise 3.3 V regulator fed from the same 5 V, its output filter and a line-out jack, for the soldered option
-- a second cable to J6 for two of the I2S lines, and a third to J5 for a DAC that is configured over I2C
+- a second cable to J6 for the data line, and a third to J5 for a DAC that is configured over I2C
 
 [[Audio out]] has the register of options, the values and the footprints. Nothing on the carrier board is needed by the Volumio companion beyond power.
 
