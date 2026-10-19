@@ -77,6 +77,30 @@ Two sockets on the same three I2S lines, J5's I2C, 5 V and ground, so that both 
 
 Series-resistor footprints on the three lines at the sockets, fitted with 0 ohm until the bench says otherwise. HiFiBerry's position on cabled HATs: not a supported configuration, use a full 40-pin ribbon, and "don't even try long 30-50cm cables". Keeping the three lines the same length is this page's advice, not theirs.
 
+## Powering a DAC board from the panel
+
+J8 pin 2 is the panel's USB-C VBUS, straight through: the ESP32-C5's Wi-Fi bursts, its buck converter and the backlight PWM all ride on it. A DAC board fed from that pin hummed on the bench; on its own supply it was clean. This filter on the wire lets a board run from the panel again, and is the shape of the carrier board's 5 V entry.
+
+![Inline 5 V filter from J8 to a DAC board](images/audio-out/power-filter-5v.png)
+
+An RLC pi filter, overdamped, with reverse protection on the panel side. Panel to board, in order:
+
+| Ref | Part | Role |
+| --- | --- | --- |
+| D1 | Schottky, SS34 or 1N5819 (3 A; about 0.3 V at 200 mA) | A board on its own supply never pushes into the panel's USB port. Leave it out only if the board is always fed through this filter and the 0.3 V is needed. |
+| C1, C2 | 100 uF 10 V electrolytic; 100 nF X7R | Panel-side reservoir, so the wire does not carry the panel's noise out. |
+| FB | Ferrite bead, 600 ohm at 100 MHz, 2 A or more | RF: Wi-Fi and converter edges. |
+| L1 | 33 uH shielded power inductor, saturation 1 A or more, DCR 0.1 ohm or less | The LC corner. |
+| R1 | 1 ohm, 0.5 W | Damping (Q about 0.18 against C3, no peaking) and an RC corner. A 0 ohm link for a board with a 5 V analogue stage. |
+| C3 | 1000 uF 10 V low-ESR electrolytic or polymer | The LC and RC bulk. |
+| C4, C5 | 10 uF X7R; 100 nF X7R | Soldered at the board's header; what the electrolytic's inductance lets through. |
+
+Corners: LC at about 876 Hz, RC at about 159 Hz; roughly 20 to 35 dB down across 1 to 3 kHz, 55 dB at 10 kHz, 60 dB or more from 100 kHz up (limited by the capacitors' ESR and ESL). Drop at 200 mA about 0.5 V (D1 0.3, R1 0.2, the inductor's DCR 0.02), so about 4.5 V at the board from a 5.0 V VBUS: fine for I2S-only boards with their own 3.3 V regulators, and the reason for the 0 ohm option where a board runs an analogue stage from 5 V.
+
+Build it as a string on a twisted pair under 30 cm, both wires from J8 (pins 1 and 2, not ground from J6), heatshrink on each joint, C4 and C5 at the board's header. The board's audio ground stays the board's; nothing else grounds to the panel.
+
+To check it: the board on a bench supply (the reference), then on bare J8 pin 2, then through the filter. An oscilloscope AC-coupled at the board's 5 V pin, 20 MHz bandwidth limit, with Wi-Fi joined and the backlight on; then the ear. A tone that survives at the same pitch is coming through the return path, not the rail. If more is ever needed, a second RC stage (another 1 ohm and 1000 uF) buys 20 dB a decade for another 0.2 V, or feed the filter from a separate 5 V supply with D1 left out.
+
 ## The worked example: TI PCM5102A
 
 The soldered-down option, worked through to component values because its data sheet allows it. Everything in this section is specific to this part.
