@@ -28,6 +28,9 @@ The keys:
 | `wifi_ssid`, `wifi_password` | the network's name and password | The Wi-Fi network to join, 2.4 or 5 GHz, WPA2 or WPA3; an empty password means an open network. See below. |
 | `dac` | a board name from [[Audio out]] | The DAC board on the header, for a board the player cannot tell by itself (one with no I2C part, such as a PCM5102A) or to override what it found. Read and reported; acted on once the register of boards lands. |
 | `output` | `speaker`, `hat`, `both` | Where the frames go when the board has a speaker and a DAC both. Read and reported; acted on with `dac`. |
+| `shuffle` | `on`, `off` | The order the queue plays in: dealt, or as listed. `on` when not set. Also a row of Settings. |
+| `repeat` | `all`, `off`, `one` | What happens at the queue's end: it starts again (a fresh deal when shuffled), it stops, or the same track plays again (a track that ends on its own; the next button always moves on). `all` when not set. Also a row of Settings. |
+| `start` | a path on the card | What plays at power-on. Not set: the whole card, every file in every folder, in the order above. A folder: that folder, deep. A file: that file, with its folder round it. A playlist (`.m3u`, `.m3u8`, `.pls`): its stations, from the first, or from the one named after a `#` — `start = Radio/Evo Selection.m3u#Classic FM`. A station waits for the network to come up ("waiting for the network" on the status strip meanwhile). A path that is not there is reported in `evostatus.txt` and the card plays. |
 
 A key the player does not know, a value a key cannot take, or a line with no `=` is ignored and reported; the rest of the file still applies.
 
@@ -43,7 +46,7 @@ Joining a network, like anything else that keeps the chip busy for a moment, doe
 
 ## Internet radio
 
-Stations come from playlists on the card. A `.m3u`, `.m3u8` or `.pls` file in any folder lists them; the playlist is a folder of its own in the library (Radio › Evo Selection › …), its stations in the playlist's order, and a tap plays one once the network is up. The queue is then that playlist: the next button moves to the next station. The card image in the repository carries `Radio/Evo Selection.m3u`, a checked selection of UK stations (and Radio Paradise's FLAC streams) drawn from the open [radio-browser.info](https://www.radio-browser.info/) directory. Edit it, or add your own files beside it:
+Stations come from playlists on the card. A `.m3u`, `.m3u8` or `.pls` file in any folder lists them; the playlist is a folder of its own in the library (Radio › Evo Selection › …), its stations in the playlist's order, and a tap plays one once the network is up. The queue is then that playlist: the next button moves to the next station (shuffle and repeat apply as set). To come up on a station at power-on, name it in `start` (above). The card image in the repository carries `Radio/Evo Selection.m3u`, a checked selection of UK stations (and Radio Paradise's FLAC streams) drawn from the open [radio-browser.info](https://www.radio-browser.info/) directory. Edit it, or add your own files beside it:
 
 ```
 #EXTM3U
@@ -72,6 +75,8 @@ The third item of the navigation (the bar along the foot in portrait, the rail o
 - **Theme ›** steps through the five themes. The face repaints in the new one.
 - **Style ›** switches between the disc and the card. The face repaints, and the album's picture is fetched again at the new size.
 - **Rotation ›** turns a quarter clockwise. The panel is oriented when the player starts, so this writes the setting and restarts the player, which comes up turned; about three seconds.
+- **Shuffle ›** turns the shuffle on or off. On, the tracks not yet played are dealt afresh; off, the queue goes on in the listed order from the track in hand. What is playing is not interrupted.
+- **Repeat ›** steps through all, one and off.
 
 The other rows are facts: the player and its build, the network's address, the board, and the card's size and track count. The list is longer than the page; a drag scrolls it.
 
@@ -83,7 +88,7 @@ Now Playing takes touch. Where the controls are depends on the style:
 
 | | Disc | Card |
 | --- | --- | --- |
-| Play/pause, previous, next | The three buttons under the text. | The same. |
+| Play/pause, previous, next | The three buttons under the text. Next and previous move through the queue in its order (shuffled or listed); after the queue's end, Play starts it again; on a held station, Play tries it again. | The same. |
 | Seek | Touch the ring around the art and lift where the track should go. | The strip with the times at its ends; drag along it. |
 | Volume | The strip under the text in portrait, under the art in landscape; drag along it. | Its own row: under the seek strip in portrait, above it in landscape; drag along it. |
 | Library | The second item of the navigation: the card's folders and tracks. A tap on a folder opens it, on a track plays it and makes its folder the queue from there; the chevron at the head goes up a folder; a drag scrolls. A greyed row is a track above the board's rate ceiling (see [[Hardware]]) or an AAC station. | The same. |
