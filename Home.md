@@ -31,7 +31,7 @@ flowchart LR
 
 What carries from evo-core is the shape, not the code: a catalogue resolved when the firmware is built; plugin crates admitted in-process; a steward that owns subjects, emits happenings and serves projections; one network client protocol outward. Processes, Unix sockets and runtime admission have no equivalent on a microcontroller and are replaced by what does.
 
-What this repository does not write: pins, bring-up, display, touch, IO expander, Wi-Fi, configuration store, HTTP, nor the pages themselves. Those are the companion project's crates, consumed by tag where one exists and by commit where the work is ahead of it. One hardware layer, two applications: the Volumio companion and this player. The panel here is a consumer of the steward's projections, drawing with the companion's `core`; the same pages, fed from the fabric instead of from a Volumio over the network.
+What this repository does not write: pins, bring-up, display, touch, IO expander, Wi-Fi, configuration store, HTTP, nor the pages themselves. Those are the companion project's crates, consumed by tag where one exists and by commit where the work is ahead of it. One hardware layer, two applications: the Volumio companion and this player. The panel here is a consumer of the steward's projections, drawn by the player's own face crate (see [[Face]]) on the companion's display and touch drivers.
 
 ```mermaid
 flowchart TB
