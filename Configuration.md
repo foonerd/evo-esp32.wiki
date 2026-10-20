@@ -39,6 +39,8 @@ With `wifi_ssid` set, the player joins the network while the music starts; nothi
 
 The network is the first step of the connected player; nothing is served or fetched over it yet.
 
+Joining a network, like anything else that keeps the chip busy for a moment, does not reach the ear: the player decodes up to 600 ms ahead into a reservoir, and a task above everything else carries the audio to the DAC. A pause takes effect within about 70 ms and resumes exactly where it stopped; a seek is immediate; a track started afresh begins after a short gathering pause of a quarter second, and a track that follows another plays on without a gap.
+
 ## evostatus.txt
 
 On every boot the player writes `evostatus.txt` next to `evoconfig.txt`, so a card taken back to a computer says what the player did with the file. It carries the player's version and build, what is running (theme, style, rotation, volume, how many tracks the card has), one `read:` line per setting the file supplied (the password shown only by its length), one line per setting that was read but not acted on by this firmware, and one line, with its line number, per entry that was ignored and why. A card with no `evoconfig.txt` gets a status file saying so and that the defaults apply.
