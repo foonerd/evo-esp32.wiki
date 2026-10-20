@@ -40,7 +40,7 @@ The password is on the card in clear, as it is for the Volumio companion's card.
 
 With `wifi_ssid` set, the player joins the network while the music starts; nothing waits for it. A network it has joined before is found again in about three seconds (it remembers the access point's channel and identity); a new one takes a search of both bands, about fourteen seconds. Once joined, the `Wi-Fi` row of Settings shows the address and the band, and `evostatus.txt` gains a line saying the same; while joining the row says so, and if the network cannot be joined it says why. A link that drops is rejoined.
 
-The network carries internet radio (below); nothing is served over it yet.
+The network carries internet radio (below), and the player announces itself on it as an Evo device so a multiroom group can send to it ([[Multiroom]]). The `Evo id` row at the bottom of Settings is the id a group adds.
 
 Joining a network, like anything else that keeps the chip busy for a moment, does not reach the ear: the player decodes up to 600 ms ahead into a reservoir, and a task above everything else carries the audio to the DAC. A pause takes effect within about 70 ms and resumes exactly where it stopped; a seek is immediate; a track started afresh begins after a short gathering pause of a quarter second, and a track that follows another plays on without a gap.
 
