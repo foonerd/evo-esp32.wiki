@@ -46,10 +46,10 @@ flowchart TB
     plugins --> sdk
     host --> steward
     host --> plugins
-    host -. build.rs .-> cat
+    host -.->|build.rs| cat
     fw --> steward
     fw --> plugins
-    fw -. build.rs .-> cat
+    fw -.->|build.rs| cat
 ```
 
 Arrows read "depends on". Plugins never depend on each other, nor on the steward; the steward never names a plugin.
