@@ -1,0 +1,63 @@
+# Configuration
+
+The player is configured by a text file on the card and by the Settings page on the panel. The two are one store: what is written on the card is applied at boot, and what is changed on the panel is written back to the card. There is nothing to install and no app; a text editor and the card reader you already use for the music are enough.
+
+## evoconfig.txt
+
+A file named `evoconfig.txt` in the root of the FAT32 card, next to the music. The player reads it on every boot. Without it, the defaults stand: Evo Default, the disc, rotation 0, volume 40.
+
+A ready-made copy with every key and a comment on each is in the repository at [`sdcard/evoconfig.txt`](https://github.com/foonerd/evo-esp32/blob/main/sdcard/evoconfig.txt). Copy it to the card and edit the values.
+
+The format:
+
+- One `key = value` per line. Spaces around the `=` do not matter.
+- Lines starting with `#` or `;` are comments. There are no comments after a value: everything after the first `=` is the value.
+- Wrap a value in `"double quotes"` to keep leading or trailing spaces.
+- An empty value puts the setting back to its default.
+- UTF-8, with or without a byte-order mark; LF or CRLF line ends. Any text editor on any system produces a file the player reads.
+
+The keys:
+
+| Key | Values | What it does |
+| --- | --- | --- |
+| `theme` | `evo-default`, `night-sky`, `sunrise`, `air`, `liquid` | The face's theme; see [[Face]]. |
+| `style` | `disc`, `card` | The face's style: art in a ring with the progress round it, or art as a rounded square with the text over its foot. |
+| `rotation` | `0`, `90`, `180`, `270` | Screen rotation, degrees clockwise. 0 and 180 are portrait, 90 and 270 landscape. Applied at boot. |
+| `volume` | `0` to `100` | The level at power-on. |
+| `name` | letters, digits, hyphens; up to 30 | The player's name on the network. Read and reported; used once the player joins networks. |
+| `wifi_ssid`, `wifi_password` | the network's name and password | The Wi-Fi network to join, 2.4 or 5 GHz; an empty password means an open network. Read and reported; used once the player joins networks. |
+| `dac` | a board name from [[Audio out]] | The DAC board on the header, for a board the player cannot tell by itself (one with no I2C part, such as a PCM5102A) or to override what it found. Read and reported; acted on once the register of boards lands. |
+| `output` | `speaker`, `hat`, `both` | Where the frames go when the board has a speaker and a DAC both. Read and reported; acted on with `dac`. |
+
+A key the player does not know, a value a key cannot take, or a line with no `=` is ignored and reported; the rest of the file still applies.
+
+The password is on the card in clear, as it is for the Volumio companion's card. The card stays in the player.
+
+## evostatus.txt
+
+On every boot the player writes `evostatus.txt` next to `evoconfig.txt`, so a card taken back to a computer says what the player did with the file. It carries the player's version and build, what is running (theme, style, rotation, volume, how many tracks the card has), one `read:` line per setting the file supplied (the password shown only by its length), one line per setting that was read but not acted on by this firmware, and one line, with its line number, per entry that was ignored and why. A card with no `evoconfig.txt` gets a status file saying so and that the defaults apply.
+
+## Settings on the panel
+
+The third item of the navigation (the bar along the foot in portrait, the rail on the left in landscape) is Settings: the player's facts, one a row. Rows marked with `›` are settings; a tap changes them, on the panel and in the file:
+
+- **Theme ›** steps through the five themes. The face repaints in the new one.
+- **Style ›** switches between the disc and the card. The face repaints, and the album's picture is fetched again at the new size.
+- **Rotation ›** turns a quarter clockwise. The panel is oriented when the player starts, so this writes the setting and restarts the player, which comes up turned; about three seconds.
+
+The other rows are facts: the player and its build, the board, and the card's size and track count. In landscape the list is longer than the page; a drag scrolls it.
+
+Changing a setting on the panel rewrites that one line of `evoconfig.txt` in place. Every other line, comment and blank stays as it was written. A card with no `evoconfig.txt` gets one with the changed key the first time a setting is tapped.
+
+## The controls, by style
+
+Now Playing takes touch. Where the controls are depends on the style:
+
+| | Disc | Card |
+| --- | --- | --- |
+| Play/pause, previous, next | The three buttons under the text. | The same. |
+| Seek | Touch the ring around the art and lift where the track should go. | The strip with the times at its ends; drag along it. |
+| Volume | The strip under the text in portrait, under the art in landscape; drag along it. | Its own row: under the seek strip in portrait, above it in landscape; drag along it. |
+| Library | The second item of the navigation: the card's folders and tracks. A tap on a folder opens it, on a track plays it and makes its folder the queue from there; the chevron at the head goes up a folder; a drag scrolls. A greyed row is a track above the board's rate ceiling (see [[Hardware]]). | The same. |
+
+The volume slider's and the seek strip's touch reaches extend a few pixels above and below the bar; on the landscape card, where the two rows are close, the nearer bar takes the finger.
