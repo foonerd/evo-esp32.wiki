@@ -24,14 +24,20 @@ The keys:
 | `style` | `disc`, `card` | The face's style: art in a ring with the progress round it, or art as a rounded square with the text over its foot. |
 | `rotation` | `0`, `90`, `180`, `270` | Screen rotation, degrees clockwise. 0 and 180 are portrait, 90 and 270 landscape. Applied at boot. |
 | `volume` | `0` to `100` | The level at power-on. |
-| `name` | letters, digits, hyphens; up to 30 | The player's name on the network. Read and reported; used once the player joins networks. |
-| `wifi_ssid`, `wifi_password` | the network's name and password | The Wi-Fi network to join, 2.4 or 5 GHz; an empty password means an open network. Read and reported; used once the player joins networks. |
+| `name` | letters, digits, hyphens; up to 30 | The player's name on the network: the hostname the router is told, so its device list shows it. `evo-player` when not set. |
+| `wifi_ssid`, `wifi_password` | the network's name and password | The Wi-Fi network to join, 2.4 or 5 GHz, WPA2 or WPA3; an empty password means an open network. See below. |
 | `dac` | a board name from [[Audio out]] | The DAC board on the header, for a board the player cannot tell by itself (one with no I2C part, such as a PCM5102A) or to override what it found. Read and reported; acted on once the register of boards lands. |
 | `output` | `speaker`, `hat`, `both` | Where the frames go when the board has a speaker and a DAC both. Read and reported; acted on with `dac`. |
 
 A key the player does not know, a value a key cannot take, or a line with no `=` is ignored and reported; the rest of the file still applies.
 
 The password is on the card in clear, as it is for the Volumio companion's card. The card stays in the player.
+
+## The network
+
+With `wifi_ssid` set, the player joins the network while the music starts; nothing waits for it. A network it has joined before is found again in about three seconds (it remembers the access point's channel and identity); a new one takes a search of both bands, about fourteen seconds. Once joined, the `Wi-Fi` row of Settings shows the address and the band, and `evostatus.txt` gains a line saying the same; while joining the row says so, and if the network cannot be joined it says why. A link that drops is rejoined.
+
+The network is the first step of the connected player; nothing is served or fetched over it yet.
 
 ## evostatus.txt
 
@@ -45,7 +51,7 @@ The third item of the navigation (the bar along the foot in portrait, the rail o
 - **Style ›** switches between the disc and the card. The face repaints, and the album's picture is fetched again at the new size.
 - **Rotation ›** turns a quarter clockwise. The panel is oriented when the player starts, so this writes the setting and restarts the player, which comes up turned; about three seconds.
 
-The other rows are facts: the player and its build, the board, and the card's size and track count. In landscape the list is longer than the page; a drag scrolls it.
+The other rows are facts: the player and its build, the network's address, the board, and the card's size and track count. The list is longer than the page; a drag scrolls it.
 
 Changing a setting on the panel rewrites that one line of `evoconfig.txt` in place. Every other line, comment and blank stays as it was written. A card with no `evoconfig.txt` gets one with the changed key the first time a setting is tapped.
 
