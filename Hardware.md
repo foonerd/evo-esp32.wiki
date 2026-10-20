@@ -23,7 +23,7 @@ Waveshare ESP32-C5-Touch-LCD-2.8, the same board the Volumio companion starts on
 | --- | --- | --- |
 | Rates | 44.1 and 96 kHz, measured at real time on the bench; 48 and 88.2 kHz are under the same ceiling and not yet played on it | 176.4 and 192 kHz. A single RISC-V core at 240 MHz decodes 192 kHz/24-bit FLAC at 0.38 of real time with Symphonia's decoder and at about 0.8 with Espressif's; the ES8311 has no mode above 96 kHz either. |
 | Depth | 16 and 24 bit (24 is brought to 16 at the sink; the ES8311 and the I2S slots are 16-bit) | |
-| Codecs | FLAC, MP3 (Espressif's fixed-point decoder), WAV, raw PCM; from the air also Ogg Vorbis | AAC: Symphonia's decoder is built on the stack and overflows the main task's 32 KB, so it is left out of this board; an AAC station is greyed or refused. Anything else on the card is listed and passed over |
+| Codecs | FLAC, MP3 and AAC (AAC-LC, HE-AAC; Espressif's fixed-point decoders), WAV, raw PCM; from the air also Ogg Vorbis | AAC takes about 50 KB of internal SRAM while a stream is open, the most of any codec here. Anything else on the card is listed and passed over |
 
 The player knows the rate before it opens a file: the listing reads a FLAC's STREAMINFO and a WAV's `fmt` chunk. A track above the ceiling is shown greyed in the library, a tap on it does nothing, and the shuffle passes it over without a sound. This is a limit of the chip, not of the firmware: the lever would be a second core or a hardware decoder, which this board has not got.
 
