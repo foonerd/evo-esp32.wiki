@@ -37,9 +37,29 @@ The password is on the card in clear, as it is for the Volumio companion's card.
 
 With `wifi_ssid` set, the player joins the network while the music starts; nothing waits for it. A network it has joined before is found again in about three seconds (it remembers the access point's channel and identity); a new one takes a search of both bands, about fourteen seconds. Once joined, the `Wi-Fi` row of Settings shows the address and the band, and `evostatus.txt` gains a line saying the same; while joining the row says so, and if the network cannot be joined it says why. A link that drops is rejoined.
 
-The network is the first step of the connected player; nothing is served or fetched over it yet.
+The network carries internet radio (below); nothing is served over it yet.
 
 Joining a network, like anything else that keeps the chip busy for a moment, does not reach the ear: the player decodes up to 600 ms ahead into a reservoir, and a task above everything else carries the audio to the DAC. A pause takes effect within about 70 ms and resumes exactly where it stopped; a seek is immediate; a track started afresh begins after a short gathering pause of a quarter second, and a track that follows another plays on without a gap.
+
+## Internet radio
+
+Stations come from playlists on the card. A `.m3u`, `.m3u8` or `.pls` file in any folder lists them, and they appear in the library in that folder under the playlist's name; a tap plays one once the network is up. The card image in the repository carries `Radio/Evo Selection.m3u`, a checked selection of UK stations (and Radio Paradise's FLAC streams) drawn from the open [radio-browser.info](https://www.radio-browser.info/) directory. Edit it, or add your own files beside it:
+
+```
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://www.classicfm.com/assets_v4r/classic/img/favicon-196x196.png",Classic FM
+http://media-ice.musicradio.com/ClassicFMMP3
+#EXTINF:-1 tvg-logo="logos/mine.png",My Station
+http://host.example/stream
+```
+
+Each `#EXTINF` line names the station on the URL line below it; a station without one is named by its host. `tvg-logo` (the attribute IPTV lists use) is the station's picture: a URL, or a path on the card relative to the playlist's folder; PNG (with transparency, which is composed onto the theme's background) or JPEG. A logo is set whole on a square of the background, since its width is its shape, where a cover is cropped to its centre. A station without a logo shows its name in the art square instead. `.pls` files take `FileN=` and `TitleN=` pairs and have no logo.
+
+While a station plays, its name is the album line; where the server sends what is playing (Icecast and SHOUTcast metadata), the title and artist follow the songs. A line too long for its width scrolls: it holds, moves along at a reading pace until it has shown the whole, and holds again, with no jump. Stations have no end and no seek, and the boot's run through the card leaves them out.
+
+What plays from the air: MP3, FLAC and Ogg Vorbis, `http://` and `https://` (redirects followed). **AAC is not decoded on the ESP32-C5 board**: Symphonia's AAC decoder needs more stack than the board's decoding task has, so it is left out, a station whose address ends in `.aac` is greyed in the library, and one that turns out to be AAC when opened is refused with "format not supported here". Most Bauer brands (Absolute, Planet Rock, Kerrang!, Greatest Hits, Magic) are AAC; the BBC's live streams are HLS, which no evo-esp32 plays yet.
+
+A station that will not open stays on the face with the reason on the status strip — "Jazz24: not found (404)", "Absolut Relax: could not connect" — rather than the player moving on to another station unasked. (A file that will not open is passed over, as before.) The stream is fetched by a thread of its own into a 512 KB ring in PSRAM, a second and a half ahead before the first note, so the decoder never waits on the network. Expect the heartbeat's `internal` figure to drop by about 20 KB while a station plays.
 
 ## evostatus.txt
 
@@ -66,6 +86,6 @@ Now Playing takes touch. Where the controls are depends on the style:
 | Play/pause, previous, next | The three buttons under the text. | The same. |
 | Seek | Touch the ring around the art and lift where the track should go. | The strip with the times at its ends; drag along it. |
 | Volume | The strip under the text in portrait, under the art in landscape; drag along it. | Its own row: under the seek strip in portrait, above it in landscape; drag along it. |
-| Library | The second item of the navigation: the card's folders and tracks. A tap on a folder opens it, on a track plays it and makes its folder the queue from there; the chevron at the head goes up a folder; a drag scrolls. A greyed row is a track above the board's rate ceiling (see [[Hardware]]). | The same. |
+| Library | The second item of the navigation: the card's folders and tracks. A tap on a folder opens it, on a track plays it and makes its folder the queue from there; the chevron at the head goes up a folder; a drag scrolls. A greyed row is a track above the board's rate ceiling (see [[Hardware]]) or an AAC station. | The same. |
 
 The volume slider's and the seek strip's touch reaches extend a few pixels above and below the bar; on the landscape card, where the two rows are close, the nearer bar takes the finger.
