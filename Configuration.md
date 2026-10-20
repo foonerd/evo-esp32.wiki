@@ -31,6 +31,7 @@ The keys:
 | `shuffle` | `on`, `off` | The order the queue plays in: dealt, or as listed. `on` when not set. Also an icon on Now Playing and a row of Settings. |
 | `repeat` | `all`, `off`, `one` | What happens at the queue's end: it starts again (a fresh deal when shuffled), it stops, or the same track plays again (a track that ends on its own; the next button always moves on). `all` when not set. Also an icon on Now Playing and a row of Settings. |
 | `start` | a path on the card | What plays at power-on. Not set: the whole card, every file in every folder, in the order above. A folder: that folder, deep. A file: that file, with its folder round it. A playlist (`.m3u`, `.m3u8`, `.pls`): its stations, from the first, or from the one named after a `#` — `start = Radio/Evo Selection.m3u#Classic FM`. A station waits for the network to come up ("waiting for the network" on the status strip meanwhile). A path that is not there is reported in `evostatus.txt` and the card plays. |
+| `snapserver` | `host` or `host:port` | The Snapcast server to play from; the port is 1704 when left out. Not set: the player looks for one on the network. See [[Multiroom]]. |
 
 A key the player does not know, a value a key cannot take, or a line with no `=` is ignored and reported; the rest of the file still applies.
 
