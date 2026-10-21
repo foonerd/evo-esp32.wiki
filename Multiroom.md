@@ -58,3 +58,21 @@ Snapcast works the other way round from the Evo room: the server stamps each pie
 ## What crosses the wire
 
 FLAC (the server's default) or PCM, at the stream's rate and depth; 48 kHz 16-bit stereo is the common case. FLAC is decoded frame by frame as it arrives, on the chip, through Symphonia. Opus and Vorbis streams are refused with a line in the log; set the stream's `codec=flac` or `codec=pcm` on the server.
+
+# Volumio
+
+The player is a device in [Volumio](https://volumio.com)'s Multiroom. A Volumio on the same network finds it by itself, lists it by name with what it is playing and its cover, and can put it into a group from Volumio's own screen: the player then plays the group's stream, in time with the other members, until Volumio takes it out again. Nothing is configured on the player for this.
+
+## What Volumio shows
+
+The player's name (the `name` key, `evo-player` when not set), its state and the track it is on, and a cover: the cover of what plays when the album folder has one, else the evo tile. There is no volume slider for the player in Volumio: the volume is the player's own, set on its panel, as for any device that keeps its volume to itself. Volumio polls the player for its state when it connects and is told of every change after that.
+
+## Grouping
+
+In Volumio's Multiroom, pick the player as an output of a group the way any device is picked. Volumio tells the player which server to play from and the player's Snapcast receiver dials it; the face says *Snapcast* and the group's stream plays as described above. Volumio's word outranks the `snapserver` key and the network search while the player is grouped; taken out of the group, the player goes back to the card's server, or to the search, and the queue plays again when the stream stops. A player grouped by a Volumio that then goes away stays on that server until told otherwise, as a Volumio device would.
+
+## How it works
+
+Volumio devices find each other by mDNS (`_Volumio._tcp` on port 3000) and talk socket.io to each other. The player announces itself the same way and speaks the same protocol on its HTTP long-polling transport: a Volumio that finds the player connects to it, introduces itself and asks for the player's state and output, and the player keeps a session back to that Volumio so that a group leader's instructions, which Volumio sends to everything connected to it, reach the player too. Several Volumio devices may be connected at once; each one lists the player.
+
+The player does not go looking for Volumio devices itself, and this is deliberate: a device that asks the network for a service it also advertises is, to the mDNS responder Volumio runs, a sign that its records of that device are stale, and it drops them within two minutes. The player lets itself be found instead.
