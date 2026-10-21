@@ -31,7 +31,7 @@ Text is Inter (SIL Open Font License), rasterised when the firmware is built int
 
 ## The other two pages
 
-Behind the navigation are two list pages in the same frame: a header with a back chevron, rows, and at the foot a bar with the track in hand and its play/pause. **Library** lists the card as the source does, folders first, with the track in hand in the accent and a track above the board's rate ceiling greyed. **Settings** lists the player's facts, and the rows marked `›` are settings a tap changes; see [[Configuration]]. Both scroll by a drag.
+Behind the navigation are two list pages in the same frame: a header with a back chevron, rows, and at the foot a bar with the track in hand and its play/pause. **Library** lists the sources — Card and Network — and their folders as each source does, folders first, with the track in hand in the accent and a track above the board's rate ceiling greyed. **Settings** lists the player's facts, and the rows marked `›` are settings a tap changes; see [[Configuration]]. Both scroll by a drag.
 
 ## Where it stands
 
