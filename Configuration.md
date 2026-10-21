@@ -39,7 +39,9 @@ The password is on the card in clear, as it is for the Volumio companion's card.
 
 ## The network
 
-With `wifi_ssid` set, the player joins the network while the music starts; nothing waits for it. A network it has joined before is found again in about three seconds (it remembers the access point's channel and identity); a new one takes a search of both bands, about fourteen seconds. Once joined, the `Wi-Fi` row of Settings shows the address and the band, and `evostatus.txt` gains a line saying the same; while joining the row says so, and if the network cannot be joined it says why. A link that drops is rejoined.
+With `wifi_ssid` set, the player joins the network while the music starts; nothing waits for it. A network it has joined before is found again in about three seconds (it remembers the access point's channel and identity); a new one takes a search of both bands, about fourteen seconds. Once joined, the `Wi-Fi` row of Settings shows the address, the band and the signal, and `evostatus.txt` gains a line saying the same; while joining the row says so, and if the network cannot be joined it says why. A link that drops is rejoined.
+
+Prefer 5 GHz where the network offers it. The player takes whichever band the access point gives it, and on 2.4 GHz the status strip says so (*2.4 GHz Wi-Fi*, between the source and the stream), as it says *weak Wi-Fi* when the signal is poor on either band. Measured on the bench against the same access point: a round trip of 3 to 9 ms on 5 GHz, 25 to 125 ms on 2.4 GHz; a Snapcast stream played clean on both, but on 2.4 GHz its clock wandered by a few milliseconds where on 5 GHz it held to a fraction of one, so rooms sit less exactly together. The player's radio does not take part in the choice of band beyond the search; a network that puts the player on 2.4 GHz can be given a 5 GHz-only name for it.
 
 The network carries internet radio (below), and the player announces itself on it as an Evo device so a multiroom group can send to it ([[Multiroom]]). The `Evo id` row at the bottom of Settings is the id a group adds.
 
