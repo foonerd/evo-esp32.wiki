@@ -38,11 +38,11 @@ The player's page is at `http://<name>.local/` (the name is `name` in `evoconfig
 
 ## From the card
 
-One `<anything>.ota.bin` in the card's root is applied at power-on, before anything plays. The file is renamed `<anything>.ota.applied` once written, so it is applied once. A file that is the firmware already running is marked applied without a write. A file that is not whole, is not a firmware image, or is not signed with the player's key is renamed `<anything>.ota.refused`, with the reason in `evostatus.txt`, and the music plays. With more than one `.ota.bin` in the root none is touched and the status says so.
+One `<anything>.ota.bin` in the card's root is applied at power-on, before anything plays. The file is renamed `<anything>.ota.applied` once written, so it is applied once. A file that is the firmware already running is marked applied without a write, and the panel says **Done**. A file that is not whole, is not a firmware image, or is not signed with the player's key is renamed `<anything>.ota.refused`, the panel says **Update failed** with the reason (also in `evostatus.txt`), and the music plays after a tap. With more than one `.ota.bin` in the root none is touched and the panel says so the same way. An earlier `.ota.applied` or `.ota.refused` of the same name is replaced.
 
 ## What the panel shows
 
-While firmware is written the face is a message in the middle of a cleared screen: **Updating** — *Writing the new firmware. Do not switch off: the player restarts by itself when it is done* — then **Restarting**. Nothing else is shown and taps do nothing; the write takes under a minute. An outcome that is not a restart stays up until a tap: **Update failed** with the reason (the firmware you had keeps running), or **Done** when a copy was kept as factory.
+While firmware is written the face is a message in the middle of a cleared screen: **Updating** — *Writing the new firmware. Do not switch off: the player restarts by itself when it is done* — then **Restarting**. Nothing else is shown and taps do nothing; the write takes under a minute. An outcome that is not a restart stays up until a tap: **Update failed** with the reason (the firmware you had keeps running), or **Done** — a copy kept as factory, or a file on the card that is the firmware already running.
 
 ## The trial minute
 
