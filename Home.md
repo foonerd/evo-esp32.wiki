@@ -12,6 +12,7 @@ The evo fabric on a microcontroller: a standalone music player on an ESP32 touch
 | --- | --- |
 | [[Face]] | What the panel shows: Now Playing in the evo family's five themes, two styles, four rotations; renders from the host. |
 | [[Configuration]] | `evoconfig.txt` on the card and the Settings page on the panel: the keys, the status file the player writes back, and where the controls are in each style. |
+| [[Update]] | New firmware: the first flash over USB, then releases the player finds by itself, or takes from its web page or from the card; what the panel shows meanwhile, the trial minute, the way back. |
 | [[Hardware]] | The first board, what it has for a player, what it lacks, and what a carrier board adds. |
 | [[Boards]] | The ESP32 touch panels recorded as targets for the player, by role: the one on the bench, the next to buy, the rest by what they would prove, and the ones that do not fit. |
 | [[Audio out]] | What the panel gives a DAC, the options recorded against it (Raspberry Pi DAC HATs, bare I2S modules, DAC chips from TI and ESS, a speaker amplifier, digital-out boards, and the Hymnal board), the wiring of a Pi HAT to the panel, the carrier-board shape, the PCM5102A worked through, and what is still to prove on the bench. |

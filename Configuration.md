@@ -33,6 +33,9 @@ The keys:
 | `start` | a path on the card | What plays at power-on. Not set: the whole card, every file in every folder, in the order above. A folder: that folder, deep. A file: that file, with its folder round it. A playlist (`.m3u`, `.m3u8`, `.pls`): its stations, from the first, or from the one named after a `#` — `start = Radio/Evo Selection.m3u#Classic FM`. A station waits for the network to come up ("waiting for the network" on the status strip meanwhile). A path that is not there is reported in `evostatus.txt` and the card plays. |
 | `snapserver` | `host` or `host:port` | The Snapcast server to play from; the port is 1704 when left out. Not set: the player looks for one on the network. See [[Multiroom]]. |
 | `share`, `share_user`, `share_password`, `share_domain` | `smb://host/share/folder`; the account for it | A network share the library lists under Network: the protocol in the address (`smb://` for SMB 2 or later; `smb1://` for a box that speaks only SMB1; `nfs://` for NFS, 4.1 or 3 as the server speaks), the server by name or address with `:port` where it is not 445, the share, and a folder within it if wanted. The user and password are SMB's; a guest share needs none, the domain almost never. A second share is `share2` with `share2_user` and so on, up to `share9`. The password is masked in `evostatus.txt`. |
+| `web_user`, `web_password` | a name and a password | The player's web page (`http://<name>.local/`, the firmware page) asks for them when both are set; with either empty it is open to everyone on the network. The browser asks once; the password itself never crosses the network (HTTP Digest). Masked in `evostatus.txt`. |
+| `update` | `check`, `auto`, `off` | Newer releases. `check` (the default): the player looks once a day while on the network and says what it found in Settings and on its page; you install it with two taps on the row or from the page. `auto`: the same, and it installs by itself once nothing has played for a minute. `off`: it never looks. See [[Update]]. |
+| `update_url` | `http://` or `https://` address of a manifest | Where to look for releases instead of the project's own; for a player kept on a release of your choosing. Empty: the project's releases on GitHub. |
 
 A key the player does not know, a value a key cannot take, or a line with no `=` is ignored and reported; the rest of the file still applies.
 
@@ -86,6 +89,7 @@ On every boot the player writes `evostatus.txt` next to `evoconfig.txt`, so a ca
 
 The third item of the navigation (the bar along the foot in portrait, the rail on the left in landscape) is Settings: the player's facts, one a row. Rows marked with `›` are settings; a tap changes them, on the panel and in the file:
 
+- **Update ›** says where the player stands with releases: *up to date*, *0.2.0 available*, *waiting for a quiet moment*, *check failed: …*, or *off*. With a release available, two taps within twelve seconds install it; see [[Update]].
 - **Theme ›** steps through the five themes. The face repaints in the new one.
 - **Style ›** switches between the disc and the card. The face repaints, and the album's picture is fetched again at the new size.
 - **Rotation ›** turns a quarter clockwise. The panel is oriented when the player starts, so this writes the setting and restarts the player, which comes up turned; about three seconds.

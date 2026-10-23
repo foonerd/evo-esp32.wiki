@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Face]]
 - [[Configuration]]
+- [[Update]]
 - [[Multiroom]]
 - [[Hardware]]
 - [[Boards]]
