@@ -11,7 +11,7 @@ Facts are from the data sheets, manuals, maker pages and schematic listed at the
 | DAC | No part chosen. Options recorded below against the panel's constraints; the choice is made with a board on the bench, not before. |
 | Wiring to the panel | Three I2S lines on fixed header pins, wired and proven on the bench with a Raspberry Pi DAC HAT; see [Wiring a Pi-HAT DAC](#wiring-a-pi-hat-dac). |
 | Carrier board | Not designed. Shape recorded: a Raspberry Pi header and a six-pin module header on the same three lines, plus the PCM5102A footprint as the soldered option. Peter of PIXIS lays it out once the bench has proven the wiring. |
-| Firmware | The I2S sink with its software volume, the ES8311 codec driver and an ES9018K2M driver exist in the firmware for this board. One `delivery/output` plugin per DAC family is still to come. The SDK's delivery contract names the sink `i2s-dac`. |
+| Firmware | The I2S sink with its software volume, the ES8311 codec driver, an ES9018K2M driver and a PCM512x driver exist in the firmware for this board; the player tells the last two by itself over I2C at boot. One `delivery/output` plugin per DAC family is still to come. The SDK's delivery contract names the sink `i2s-dac`. |
 | Bench | A tier-0 HAT plays FLAC and MP3 from the card at real time at 44.1 and 96 kHz; 192 kHz is beyond the chip. A tier-1 board on J5 is not yet tried. See [Still to prove on the bench](#still-to-prove-on-the-bench). |
 
 ## What the board gives a DAC
@@ -97,7 +97,7 @@ Proven on the bench, 18 and 19 October 2026, with an ES9018-based I2S-only HAT o
 
 Two sockets on the same three I2S lines, J5's I2C, 5 V and ground, so that both board families plug in without a new layout:
 
-- a 2×20 Raspberry Pi header: 5 V on pins 2 and 4; 3.3 V on pins 1 and 17 from the carrier's own regulator, never the panel's 3V3; I2C on 3 and 5; BCLK on 12, LRCLK on 35, DOUT on 40; grounds; GPIO 12 to pin 36 (Pi GPIO16), which is both the panel's one spare fast line and the DAC2 HD's active-low reset; EXIO6 and EXIO7 to pins 29 and 31 (Pi GPIO 5 and 6, the Digi+ Pro's clock-select lines), subject to bench item 3; pins 27 and 28 unconnected, as HiFiBerry asks for the ID EEPROM pins;
+- a 2×20 Raspberry Pi header: 5 V on pins 2 and 4; 3.3 V on pins 1 and 17 from the carrier's own regulator, never the panel's 3V3 — not optional: the IQaudIO-design boards (Raspberry Pi DAC+) run their DAC's digital side and I2C from it and are silent without it (bench, 2026-10-30); I2C on 3 and 5; BCLK on 12, LRCLK on 35, DOUT on 40; grounds; GPIO 12 to pin 36 (Pi GPIO16), which is both the panel's one spare fast line and the DAC2 HD's active-low reset; EXIO6 and EXIO7 to pins 29 and 31 (Pi GPIO 5 and 6, the Digi+ Pro's clock-select lines), subject to bench item 3; pins 27 and 28 unconnected, as HiFiBerry asks for the ID EEPROM pins;
 - a six-pin module header: 5 V, GND, BCK, LRCK, DIN and a spare for a mute or enable. 5 V suits the MAX98357A (2.5 to 5.5 V) and modules with their own regulator; a bare 3.3 V-only module takes the carrier's regulator instead;
 - the PCM5102A footprint and its passives, for the soldered option, as detailed below. EXIO6 serves either that footprint's XSMT or the Pi header's pin 29, not both at once;
 - reverse-current protection on the carrier's 5 V feed to J8 pin 2, since the panel ties it to its USB-C VBUS without a diode; otherwise the panel's USB-C must stay unused while the carrier powers it.
@@ -244,12 +244,12 @@ Power-down:
 
 ## Firmware
 
-The sink, the ES8311 driver and the ES9018K2M driver exist in the firmware for this board; the per-family `delivery` plugins do not yet. What is common to every option, then what the PCM5102A adds.
+The sink, the ES8311 driver, the ES9018K2M driver and the PCM512x driver exist in the firmware for this board; the per-family `delivery` plugins do not yet. At boot the player lists every address on the header's bus that answers (in the log and in `evostatus.txt`), then brings up what it recognises: an ES9018K2M at 0x48 by its status register; a PCM5121/PCM5122 at 0x4C or 0x4D by two of its reset values (the chip has no identity register), configured as the Linux `pcm512x` driver configures a Pi HAT with no master clock — PLL on BCK, the clock dividers left to the chip, 16-bit I2S, 0 dB. A board with no I2C part is seen as nothing on the bus and simply plays. What is common to every option, then what the PCM5102A adds.
 
 For every option:
 
 - **The sink.** The panel's I2S peripheral in standard (Philips) mode, stereo, on the codec's pins and mirrored through the GPIO matrix onto BCK GPIO 2, WS GPIO 3, DOUT GPIO 11, MCLK unused (`I2S_GPIO_UNUSED`). The panel is I2S master for a tier-0 or tier-1 DAC; it is I2S slave (`I2S_ROLE_SLAVE`, BCLK and WS as inputs on the same pins) for a board that masters the bus from its own clock, as digital-out HATs generally do and as Hymnal does.
-- **Slot width.** In ESP-IDF the slot width is the number of BCLK ticks per slot. Set it explicitly: 16 bits gives 32 fs, 32 bits gives 64 fs. The sink runs 16-bit slots today; the intended form is 32-bit slots with the gain applied before the shift, so that 24-bit audio and a software volume keep their bits. A 24-bit slot would give 48 fs, which few DACs' PLLs accept.
+- **Slot width.** In ESP-IDF the slot width is the number of BCLK ticks per slot: 16 bits gives 32 fs, 32 bits gives 64 fs. The sink runs 16-bit samples in 32-bit slots, left-aligned and Philips-shifted, so the bit clock is 64 fs — the frame every Pi HAT DAC takes. It ran 16-bit slots until a Sabre board in hardware mode read the 32 fs frame as wrong words and played them loud, deaf to the volume; the PCM5122 had accepted both. 24-bit samples in the same slots are the next step. A 24-bit slot would give 48 fs, which few DACs' PLLs accept.
 - **The speaker.** The NS4150B is held off by a 10 kohm pull-down on its enable until EXIO3 drives it high (schematic, R21). The firmware enables it, so the speaker plays the same frames as a HAT; a `delivery` plugin that owns an external DAC will leave it off. The ES8311's DAC can also be powered down over I2C.
 - **Volume.** One level on the `output` subject, applied to the samples in the sink before they reach I2S; the ES8311 and an ES9018K2M sit at full scale. Tier 1 later: the DAC's own registers, through that chip's `delivery` plugin.
 - **Sink name.** `i2s-dac`, as the delivery contract in `sdk/src/contract/audio.rs` names it.
@@ -289,6 +289,14 @@ What the register leaves out, and why.
 ## Still to prove on the bench
 
 Breakout boards and HATs first, with jumper leads to J8, J6 and, for tier 1, J5. Boards differ in how they set configuration pins and whether they bring their I2C out: read the listing and the silkscreen before connecting. For a PCM5102A module, check that SCK is grounded and FMT, FLT, DEMP and XSMT are as in the wiring table.
+
+Proven on the bench so far, through the sink's volume:
+
+| Board | Chip | On the bus | Brought up | Heard |
+| --- | --- | --- | --- | --- |
+| Waveshare PCM5122 Audio Board (A) | TI PCM5122 | 0x4C | by the firmware: PLL on BCK, 16-bit I2S | 44.1 kHz at 32 fs and at 64 fs. The Pi sees it as an IQaudIO DAC+; it has no clock of its own and plays nothing until configured. |
+| InnoMaker HiFi DAC Pro | ESS ES9038Q2M (the maker's listing), in hardware mode | 0x30 (the board's own part; not a DAC address; nothing written to it) | needs nothing | 96 kHz at 64 fs. At 32 fs it was overdriven and deaf to the volume. |
+| Raspberry Pi DAC+ (the IQaudIO Pi-DAC+ design) | TI PCM5122 | 0x4C | by the firmware, as the Waveshare board | 96 kHz at 64 fs. **Needs 3.3 V on pin 1 or 17 as well as 5 V**: the IQaudIO design runs the chip's digital side, and so its I2C, from the Pi's 3.3 V rail; with 5 V alone it is silent and absent from the bus. The Waveshare and HiFiBerry designs regulate everything from 5 V. |
 
 | # | What | Why | How |
 | --- | --- | --- | --- |
