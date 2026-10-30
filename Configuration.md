@@ -26,7 +26,7 @@ The keys:
 | `volume` | `0` to `100` | The level at power-on. |
 | `name` | letters, digits, hyphens; up to 30 | The player's name on the network: the hostname the router is told, so its device list shows it. `evo-player` when not set. |
 | `wifi_ssid`, `wifi_password` | the network's name and password | The Wi-Fi network to join, 2.4 or 5 GHz, WPA2 or WPA3; an empty password means an open network. See below. |
-| `dac` | a board name from [[Audio out]] | The DAC board on the header, for a board the player cannot tell by itself (one with no I2C part, such as a PCM5102A) or to override what it found. Read and reported; acted on once the register of boards lands. |
+| `dac` | a board name from [[Audio out]] | The DAC board on the header, for a board the player cannot tell by itself (one with no I2C part, such as a PCM5102A) or to override what it found. The player tells an ES9018K2M or a PCM5121/PCM5122 by itself over I2C at boot and brings it up; `evostatus.txt` lists every address on the header's bus that answered. The key is read and reported; acted on once the register of boards lands. |
 | `output` | `speaker`, `hat`, `both` | Where the frames go when the board has a speaker and a DAC both. Read and reported; acted on with `dac`. |
 | `shuffle` | `on`, `off` | The order the queue plays in: dealt, or as listed. `on` when not set. Also an icon on Now Playing and a row of Settings. |
 | `repeat` | `all`, `off`, `one` | What happens at the queue's end: it starts again (a fresh deal when shuffled), it stops, or the same track plays again (a track that ends on its own; the next button always moves on). `all` when not set. Also an icon on Now Playing and a row of Settings. |
