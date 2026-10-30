@@ -92,7 +92,7 @@ The third item of the navigation (the bar along the foot in portrait, the rail o
 - **Update ›** says where the player stands with releases: *up to date*, *0.2.0 available*, *waiting for a quiet moment*, *check failed: …*, or *off*. With a release available, two taps within twelve seconds install it; see [[Update]].
 - **Theme ›** steps through the five themes. The face repaints in the new one.
 - **Style ›** steps through disc, card and faders. The face repaints, and the album's picture is fetched again at the new size.
-- **Rotation ›** turns a quarter clockwise. The panel is oriented when the player starts, so this writes the setting and restarts the player, which comes up turned; about three seconds. During a new firmware's trial minute the restart waits until the firmware has confirmed itself (the panel says so), since a restart before that would return the player to the firmware it had.
+- **Rotation ›** turns a quarter clockwise. The panel is oriented when the player starts, so this writes the setting and restarts the player, which comes up turned: the panel lights again about five seconds after the tap, saying "Reading the card…" until the music resumes a second later. During a new firmware's trial minute the restart waits until the firmware has confirmed itself (the panel says so), since a restart before that would return the player to the firmware it had.
 - **Shuffle ›** turns the shuffle on or off. On, the tracks not yet played are dealt afresh; off, the queue goes on in the listed order from the track in hand. What is playing is not interrupted.
 - **Repeat ›** steps through all, one and off.
 
