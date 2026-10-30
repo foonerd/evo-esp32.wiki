@@ -21,7 +21,7 @@ The keys:
 | Key | Values | What it does |
 | --- | --- | --- |
 | `theme` | `evo-default`, `night-sky`, `sunrise`, `air`, `liquid` | The face's theme; see [[Face]]. |
-| `style` | `disc`, `card` | The face's style: art in a ring with the progress round it, or art as a rounded square with the text over its foot. |
+| `style` | `disc`, `card`, `faders` | The face's style: art in a ring with the progress round it; art as a rounded square with the text over its foot; or the disc's art with the progress and the volume as faders down the sides in portrait, clear of the transport. See [[Face]]. |
 | `rotation` | `0`, `90`, `180`, `270` | Screen rotation, degrees clockwise. 0 and 180 are portrait, 90 and 270 landscape. Applied at boot. |
 | `volume` | `0` to `100` | The level at power-on. |
 | `name` | letters, digits, hyphens; up to 30 | The player's name on the network: the hostname the router is told, so its device list shows it. `evo-player` when not set. |
@@ -91,8 +91,8 @@ The third item of the navigation (the bar along the foot in portrait, the rail o
 
 - **Update ›** says where the player stands with releases: *up to date*, *0.2.0 available*, *waiting for a quiet moment*, *check failed: …*, or *off*. With a release available, two taps within twelve seconds install it; see [[Update]].
 - **Theme ›** steps through the five themes. The face repaints in the new one.
-- **Style ›** switches between the disc and the card. The face repaints, and the album's picture is fetched again at the new size.
-- **Rotation ›** turns a quarter clockwise. The panel is oriented when the player starts, so this writes the setting and restarts the player, which comes up turned; about three seconds.
+- **Style ›** steps through disc, card and faders. The face repaints, and the album's picture is fetched again at the new size.
+- **Rotation ›** turns a quarter clockwise. The panel is oriented when the player starts, so this writes the setting and restarts the player, which comes up turned; about three seconds. During a new firmware's trial minute the restart waits until the firmware has confirmed itself (the panel says so), since a restart before that would return the player to the firmware it had.
 - **Shuffle ›** turns the shuffle on or off. On, the tracks not yet played are dealt afresh; off, the queue goes on in the listed order from the track in hand. What is playing is not interrupted.
 - **Repeat ›** steps through all, one and off.
 
