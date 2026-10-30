@@ -12,7 +12,7 @@ Facts are from the data sheets, manuals, maker pages and schematic listed at the
 | Wiring to the panel | Three I2S lines on fixed header pins, wired and proven on the bench with a Raspberry Pi DAC HAT; see [Wiring a Pi-HAT DAC](#wiring-a-pi-hat-dac). |
 | Carrier board | Not designed. Shape recorded: a Raspberry Pi header and a six-pin module header on the same three lines, plus the PCM5102A footprint as the soldered option. Peter of PIXIS lays it out once the bench has proven the wiring. |
 | Firmware | The I2S sink with its software volume, the ES8311 codec driver, an ES9018K2M driver and a PCM512x driver exist in the firmware for this board; the player tells the last two by itself over I2C at boot. One `delivery/output` plugin per DAC family is still to come. The SDK's delivery contract names the sink `i2s-dac`. |
-| Bench | A tier-0 HAT plays FLAC and MP3 from the card at real time at 44.1 and 96 kHz; 192 kHz is beyond the chip. A tier-1 board on J5 is not yet tried. See [Still to prove on the bench](#still-to-prove-on-the-bench). |
+| Bench | Three boards proven (2026-10-30), each through the sink's volume at 64 fs: Waveshare's PCM5122 Audio Board (A) and the Raspberry Pi DAC+ (both PCM5122, brought up over I2C by the firmware), and InnoMaker's ES9038Q2M board in hardware mode. FLAC and MP3 from the card at real time at 44.1 and 96 kHz; 192 kHz is beyond the chip. The table is under [Still to prove on the bench](#still-to-prove-on-the-bench). |
 
 ## What the board gives a DAC
 
