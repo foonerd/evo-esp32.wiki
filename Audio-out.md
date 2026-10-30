@@ -128,6 +128,25 @@ Build it as a string on a twisted pair under 30 cm, both wires from J8 (pins 1 a
 
 To check it: the board on a bench supply (the reference), then on bare J8 pin 2, then through the filter. An oscilloscope AC-coupled at the board's 5 V pin, 20 MHz bandwidth limit, with Wi-Fi joined and the backlight on; then the ear. A tone that survives at the same pitch is coming through the return path, not the rail. If more is ever needed, a second RC stage (another 1 ohm and 1000 uF) buys 20 dB a decade for another 0.2 V, or feed the filter from a separate 5 V supply with D1 left out.
 
+### 3.3 V for the header's pins 1 and 17
+
+Some boards take more than 5 V from the header. The IQaudIO design (the Raspberry Pi DAC+) runs its PCM5122's digital side, and so its I2C, from the Pi's 3.3 V rail on pins 1 and 17, and uses the 5 V for the analogue stage: on 5 V alone it is silent and absent from the bus, which is how the bench found this. Waveshare's and HiFiBerry's boards regulate everything from 5 V and do not care. The rail is small — a HAT's logic draws tens of milliamps — but it must be there, and it is not the panel's own 3V3 (J5 pin 3, J8 pin 6), whose regulator carries the ESP32-C5, the display and the radio. A low-noise LDO after the 5 V filter is the stage:
+
+![3.3 V for a HAT: a low-noise LDO after the 5 V filter to header pins 1 and 17](images/audio-out/power-3v3-ldo.png)
+
+Filter to header, in order:
+
+| Ref | Part | Role |
+| --- | --- | --- |
+| U1 | LP5907MFX-3.3 (TI, SOT-23-5): 250 mA, 120 mV dropout, 6.5 uVrms noise, PSRR 60 dB at 100 kHz. The TPS7A2033 is TI's newer drop-in at 300 mA. | The regulator. Its enable pin is tied to its input, so the 3.3 V follows the 5 V with no sequencing. |
+| C6 | 1 uF X7R at IN | The input capacitor the data sheet asks for. |
+| C7 | 1 uF X7R at OUT | The output capacitor the data sheet asks for; ceramic. |
+| C8 | 10 uF X7R at the header, pin 1 to ground | The reservoir the board sees. |
+
+Numbers: the filter delivers about 4.5 V at 200 mA, so the LDO has 1.2 V of headroom over its 0.12 V dropout; it dissipates 1.2 V × I — 60 mW at 50 mA, 180 mW at 150 mA, about +34 °C in a SOT-23-5 at 150 mA, and a HAT's logic draws far less. Keep the LDO within a few centimetres of the header and link pins 1 and 17 there. A drawer AMS1117-3.3 module works too: it drops 1.1 V, so feed it from before R1 of the 5 V filter, and it is ordinary on noise.
+
+On the bench the Raspberry Pi DAC+ ran with 3.3 V jumpered from the panel's J8 pin 6 to pin 1 — enough to prove the board, not the arrangement to keep: the carrier board gets this stage.
+
 ## The worked example: TI PCM5102A
 
 The soldered-down option, worked through to component values because its data sheet allows it. Everything in this section is specific to this part.
