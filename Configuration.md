@@ -39,7 +39,7 @@ The keys:
 
 A key the player does not know, a value a key cannot take, or a line with no `=` is ignored and reported; the rest of the file still applies.
 
-The password is on the card in clear, as it is for the Volumio companion's card. The card stays in the player.
+**Passwords are sealed to the player.** Write a password in plain text; at its next boot the player seals it to itself and rewrites the line as `sealed:1:…` (AES-256-GCM under a key the player makes for itself and keeps in its own flash), so a card taken out of the player gives nothing away. Every password in the file is treated the same: `wifi_password`, `web_password`, the shares' passwords. To change one, write it in plain text again and it is sealed again. A sealed value belongs to the player that sealed it: a card moved to another player, or a player flashed over USB from nothing (which makes a new key), reports the password as sealed for another player in Settings and `evostatus.txt` and waits for it to be written again. This is a lock on the card, not a vault: the key is in the device's flash.
 
 ## The network
 
